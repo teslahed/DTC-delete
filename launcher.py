@@ -6,6 +6,7 @@ always matches wherever the project was downloaded to.
 
 import os
 import subprocess
+import sys
 import tkinter as tk
 from collections.abc import Callable
 from pathlib import Path
@@ -162,7 +163,36 @@ def create_launcher(project_dir: Path = PROJECT_DIR, ask: Callable[[str], bool] 
     return [path for path in links if path is not None]
 
 
+def icons_stale(project_dir: Path = PROJECT_DIR) -> bool:
+    """True when assets/icon.ico is missing and assets/icon.png exists, or
+    the PNG is newer than the ICO. No PNG -> False (the installer generates
+    the default icon on the next run)."""
+    assets = project_dir / "assets"
+    png = assets / "icon.png"
+    ico = assets / "icon.ico"
+    if not png.exists():
+        return False
+    if not ico.exists():
+        return True
+    return png.stat().st_mtime > ico.stat().st_mtime
+
+
+def ensure_icons(project_dir: Path = PROJECT_DIR,
+                 runner: Callable = subprocess.run) -> None:
+    """Rebuild icon.ico when it is older than icon.png (audit C12). Best
+    effort: failures are printed, never raised — the launcher must start
+    even when the icon cannot be refreshed."""
+    if not icons_stale(project_dir):
+        return
+    try:
+        runner([sys.executable, str(project_dir / "tools" / "make_icons.py")],
+               cwd=str(project_dir))
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Could not update icons ({error}); the launcher will still start.")
+
+
 def main() -> None:
+    ensure_icons()
     try:
         for path in create_launcher():
             print(f"Launcher created: {path}")

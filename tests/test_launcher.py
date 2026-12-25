@@ -3,12 +3,17 @@
 Same convention as the OBD reader project: do not run on Windows.
 """
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 from launcher import (
     APP_NAME,
     LINUX_FILENAME,
     desktop_entry,
+    ensure_icons,
+    icons_stale,
     offer_link,
     trust_desktop_file,
     write_linux_launcher,
@@ -105,3 +110,65 @@ def test_offer_link_force_ask_recreates_an_existing_link(tmp_path: Path):
     assert result == path
     assert questions == [f"Create a Desktop icon for {APP_NAME}?"]
     assert path.read_text(encoding="utf-8") == desktop_entry(project)
+
+
+def test_icons_stale_logic(tmp_path: Path):
+    project = tmp_path / "proj"
+    assets = project / "assets"
+    assets.mkdir(parents=True)
+    png = assets / "icon.png"
+    png.write_bytes(b"x")
+    assert icons_stale(project)                      # ico missing
+    ico = assets / "icon.ico"
+    ico.write_bytes(b"y")
+    os.utime(png, (1000, 1000))
+    os.utime(ico, (2000, 2000))
+    assert not icons_stale(project)                  # ico newer
+    os.utime(ico, (500, 500))
+    assert icons_stale(project)                      # png newer
+    png.unlink()
+    assert not icons_stale(project)                  # no png: installer default
+
+
+def test_ensure_icons_rebuilds_when_stale(tmp_path: Path):
+    project = tmp_path / "proj"
+    assets = project / "assets"
+    assets.mkdir(parents=True)
+    (assets / "icon.png").write_bytes(b"x")
+    calls = []
+    ensure_icons(project, runner=lambda cmd, cwd=None: calls.append((cmd, cwd)))
+    assert calls == [([sys.executable, str(project / "tools" / "make_icons.py")],
+                      str(project))]
+
+
+def test_ensure_icons_skips_when_fresh(tmp_path: Path):
+    project = tmp_path / "proj"
+    assets = project / "assets"
+    assets.mkdir(parents=True)
+    png = assets / "icon.png"
+    png.write_bytes(b"x")
+    ico = assets / "icon.ico"
+    ico.write_bytes(b"y")
+    os.utime(png, (1000, 1000))
+    os.utime(ico, (2000, 2000))
+    calls = []
+    ensure_icons(project, runner=lambda cmd, cwd=None: calls.append(cmd))
+    assert calls == []
+
+
+def test_ensure_icons_swallows_failures(tmp_path: Path):
+    """Icon rebuild is best-effort: launcher creation must never fail on it."""
+    project = tmp_path / "proj"
+    assets = project / "assets"
+    assets.mkdir(parents=True)
+    (assets / "icon.png").write_bytes(b"x")
+
+    def boom(cmd, cwd=None):
+        raise OSError("no python")
+
+    ensure_icons(project, runner=boom)               # must not raise
+
+    def fail(cmd, cwd=None):
+        raise subprocess.CalledProcessError(1, cmd)
+
+    ensure_icons(project, runner=fail)               # must not raise
