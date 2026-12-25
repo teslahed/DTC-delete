@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""
+EDC16C35 DTC-delete tool — code-value driven, minimal & reversible.
+
+Deletion mechanism (reverse-engineered from stock.bin / sved / remap and
+verified byte-for-byte):
+
+  DENSE chassis bank  (codes 0xCDE72..0xCE742, 934 DTCs)
+      Each code has a status byte in the table 0xCE742..0xCE85B (282 bytes),
+      and every status byte covers 4 consecutive codes (a "group").  Deleting
+      a code CLEARS its status byte only — the 2-byte code stays intact.  This
+      hides the code and its 3 group siblings.  Reversible: restore the byte.
+          status_off = 0xCE742 + ((code_off - 0xCDE72) // 2) // 4
+
+  MAIN P-code table  (codes 0xCD740..0xCDE72, 64 codes)
+      Sparse bare 2-byte codes with NO status byte.  Deleting a code ZEROS its
+      2-byte code (all occurrences).  Reversible: restore the bytes.
+
+Usage:
+    python3 dtc_delete.py input.bin output.bin CODE [CODE ...]
+    python3 dtc_delete.py input.bin output.bin --list codes.txt
+    python3 dtc_delete.py input.bin output.bin --list codes.txt --dry-run
+
+CODE is a 4-hex-digit DTC value, e.g. 4159, 0402.
+"""
+
+import os
+import sys
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CODE_RE = re.compile(r'[0-9A-Fa-f]{4}')
+
+# Hard rule (AGENTS.md): the tool only ever writes to a NEW file — never over
+# the input and never over a baseline. Mirrors the GUI's save guards.
+BASELINES = ("stock.bin",
+             "stage1-DPF-EGR-4159-YK10KMXremap.bin",
+             "SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
+             "stage1--YK10KMXorig.bin")
+
+CODE_LO, CODE_HI   = 0xCDE72, 0xCE742   # dense code region [lo, hi)
+STAT_LO, STAT_HI   = 0xCE742, 0xCE85C   # dense status table [lo, hi), 282 bytes
+MAIN_LO, MAIN_HI   = 0xCD740, 0xCDE72   # main P-code region [lo, hi)
+
+
+def u16(b, o):
+    return (b[o] << 8) | b[o + 1]
+
+
+def scan(data):
+    """Build code -> offset maps for the main and dense regions."""
+    dense = {}   # value -> offset (dense codes appear once)
+    main = {}    # value -> [offsets] (a value may repeat)
+    for o in range(CODE_LO, CODE_HI, 2):
+        v = u16(data, o)
+        if v:
+            dense.setdefault(v, o)
+    for o in range(MAIN_LO, MAIN_HI, 2):
+        v = u16(data, o)
+        if v:
+            main.setdefault(v, []).append(o)
+    return dense, main
+
+
+def status_for(dense_off):
+    return STAT_LO + ((dense_off - CODE_LO) // 2) // 4
+
+
+def group_codes(data, dense_off):
+    """The 4 code values sharing dense_off's status byte."""
+    idx = (dense_off - CODE_LO) // 2
+    base = CODE_LO + (idx // 4) * 4 * 2
+    return [u16(data, base + 2 * k) for k in range(4)]
+
+
+def delete(data, code, dry=False):
+    """Delete one code value. Returns (action, detail) or (None, reason)."""
+    dense, main = scan(data)
+    v = int(code, 16)
+
+    if v in dense:
+        off = dense[v]
+        st = status_for(off)
+        grp = group_codes(data, off)
+        cur = data[st]
+        if not dry and cur:
+            data[st] = 0
+        return ("dense", f"{v:04X} @{off:05X}  status 0x{st:05X} "
+                         f"0x{cur:02X}->0x00  hides group "
+                         + " ".join(f"{c:04X}" for c in grp))
+
+    if v in main:
+        offs = main[v]
+        if not dry:
+            for o in offs:
+                data[o] = 0
+                data[o + 1] = 0
+        return ("main", f"{v:04X} @{[hex(o) for o in offs]}  zeroed 2-byte code")
+
+    return (None, f"{code} not present in main or dense region")
+
+
+def load_codes(list_file, extra):
+    """Collect code values. From a list file, scan each line's tokens from the
+    end and take the first 4-hex-digit token (handles plain lists, 'offset  code'
+    rows, 'offset code type' rows, and 'P 0001'/'C 4000' inventory rows).
+    '#' starts a comment."""
+    codes = []
+    if list_file:
+        for line in open(list_file):
+            line = line.split('#')[0].strip()
+            if not line:
+                continue
+            for tok in reversed(line.split()):
+                if CODE_RE.fullmatch(tok):
+                    codes.append(tok)
+                    break
+    codes.extend(extra)
+    return codes
+
+
+def main():
+    argv = sys.argv[1:]
+    dry = "--dry-run" in argv
+    argv = [a for a in argv if a != "--dry-run"]
+
+    list_file = None
+    if "--list" in argv:
+        i = argv.index("--list")
+        if i + 1 >= len(argv):
+            print("--list needs a file argument", file=sys.stderr)
+            sys.exit(2)
+        list_file = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+
+    if len(argv) < 2:
+        print(__doc__)
+        sys.exit(1)
+
+    in_path, out_path = argv[0], argv[1]
+
+    # Never overwrite the input, never touch a baseline bin.
+    if os.path.realpath(out_path) == os.path.realpath(in_path):
+        print(f"Refusing to overwrite the input file ({in_path}) — "
+              f"choose a NEW output path.", file=sys.stderr)
+        sys.exit(2)
+    baselines = {os.path.realpath(os.path.join(HERE, b)) for b in BASELINES}
+    if os.path.realpath(out_path) in baselines:
+        print(f"Refusing baseline target ({out_path}) — stock.bin and the "
+              f"reference bins are never written.", file=sys.stderr)
+        sys.exit(2)
+
+    extra = argv[2:]
+    for code in extra:
+        if not CODE_RE.fullmatch(code):
+            print(f"Invalid code {code!r}: expected a 4-hex-digit code "
+                  f"(e.g. 4159).", file=sys.stderr)
+            sys.exit(2)
+
+    codes = load_codes(list_file, extra)
+
+    with open(in_path, "rb") as f:
+        data = bytearray(f.read())
+
+    ok = skipped = dups = 0
+    seen = set()
+    for code in codes:
+        if code.upper() in seen:
+            print(f"  DUP   {code} already handled — no second action")
+            dups += 1
+            continue
+        seen.add(code.upper())
+        action, detail = delete(data, code, dry=dry)
+        if action is None:
+            print(f"  SKIP  {detail}")
+            skipped += 1
+        else:
+            print(f"  {action.upper():5} {detail}")
+            ok += 1
+
+    if dry:
+        print(f"\nDry run: {ok} would delete, {skipped} skipped, "
+              f"{dups} duplicate(s). No file written.")
+        return
+
+    with open(out_path, "wb") as f:
+        f.write(data)
+    print(f"\nWrote {out_path}  ({ok} deleted, {skipped} skipped, "
+          f"{dups} duplicate(s))")
+
+
+if __name__ == "__main__":
+    main()

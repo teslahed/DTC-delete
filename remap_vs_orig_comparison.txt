@@ -1,0 +1,45 @@
+DTC COMPARISON: stage1--YK10KMXorig.bin  vs  stage1-DPF-EGR-4159-YK10KMXremap.bin
+==============================================================================
+orig  md5-ish size 2097152   remap size 2097152
+
+orig vs stock in DTC regions: main identical, dense codes identical, status identical
+full-file byte differences orig vs remap: 1210 (0.1% - remap is a full tune)
+
+MAIN P-CODE TABLE (0xCD740-0xCDE72, 64 codes, no status bytes):
+  no differences - all 64 main codes intact in remap
+
+DENSE CODE SLOTS (0xCDE72-0xCE742):
+  no differences - all dense code slots intact in remap (deletion is status-only)
+
+DENSE STATUS BYTES (0xCE742-0xCE85B, 4 codes per byte):
+  13 status bytes cleared in remap:
+    @CE777: 0x0A -> 0x00  hides: 4507 (EGR control, control deviation), 4506, 4505 (No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS), 4508 (Coolant pump charge air cooler, plausibility)
+    @CE778: 0x0A -> 0x00  hides: 4500 (Rail pressure plausibility), 4501 (EGR control, control deviation), 4502 (Rail pressure plausibility), 4503 (No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS)
+    @CE79D: 0x06 -> 0x00  hides: 4930 (misfire detection cylinder 3), 4931 (Reducing agent, recirculating pump unit), 4932 (Air system, air to EGR mass flow, plausibility), 4933 (Air system, air to EGR mass flow, plausibility)
+    @CE7BD: 0x06 -> 0x00  hides: 40D4 (EGR actuator position control), 40D9, 40DE, 40DF
+    @CE7BE: 0x06 -> 0x00  hides: 40E4, 40E9 (EGR actuator position control), 40EE, 40EF
+    @CE7C0: 0x06 -> 0x00  hides: 471A (engine oil, critical oil mass), 471B (engine oil, critical oil mass), 471C (BSD, message; intelligent battery sensor (IBS): Missing), 471D
+    @CE7C1: 0x06 -> 0x00  hides: 472A, 472B (engine oil, critical oil viscosity), 472C (Power management: Undervoltage), 472D (Power management: Overvoltage)
+    @CE7F1: 0x06 -> 0x00  hides: 4154, 4159 (glow system), 415E, 415F
+    @CE82D: 0x06 -> 0x00  hides: 4030 (exhaust temperature sensor before catalytic converter, signal), 4031 (exhaust temperature sensor before catalytic converter, signal), 4032 (exhaust temperature sensor before catalytic converter, signal), 4033
+    @CE82E: 0x06 -> 0x00  hides: 452A (info - particulate filter system), 452B, 452C, 452D
+    @CE831: 0x13 -> 0x00  hides: 4194 (exhaust temperature sensor before particulate filter, signal), 4199 (exhaust temperature sensor before particulate filter, signal), 419E (exhaust temperature sensor before particulate filter, signal), 419F (exhaust temperature sensor before particulate filter, signal)
+    @CE832: 0x13 -> 0x00  hides: 4174 (particulate filter differential pressure sensor, signal), 4179 (particulate filter differential pressure sensor, signal), 417E, 417F (particulate filter differential pressure sensor, signal)
+    @CE834: 0x13 -> 0x00  hides: 41A4 (particulate filter system), 41A9, 41AE, 41AF
+
+SUMMARY
+  main codes deleted : 0
+  dense codes zeroed : 0
+  dense groups hidden (status cleared) : 13  -> 52 codes hidden
+
+WHAT THE 13 CLEARS MAP TO (tune name: stage1 DPF-EGR-4159):
+  EGR off   : CE777, CE778 (EGR control deviation, EGR torque message, rail
+              pressure plausibility), CE79D (EGR mass-flow plausibility +
+              misfire cyl 3 + AdBlue pump), CE7BD, CE7BE (EGR actuator position)
+  DPF off   : CE82E (DPF info), CE831, CE832, CE834 (DPF temperature,
+              differential pressure, DPF system)
+  4159      : CE7F1 (glow system: 4154, 4159, 415E, 415F)  <- the headline target
+  other     : CE7C0, CE7C1 (oil mass/viscosity, power management) - not
+              DPF/EGR/glow related; blanket silencing by the tuner tool
+Note: stock status values are not all 0x06 - CE777/778 were 0x0A and
+CE831/832/834 were 0x13; all 13 were forced to 0x00.

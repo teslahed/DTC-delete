@@ -1,0 +1,216 @@
+"""GUI wiring tests — real Tk widgets on a withdrawn root (skipped without DISPLAY).
+
+The App layer is exercised through its private methods (_load, disable, …) and
+event_generate; dialogs are monkeypatched, never shown.
+"""
+
+import importlib.util
+import os
+import tkinter as tk
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+STOCK = ROOT / "stock.bin"
+REMAP = ROOT / "stage1-DPF-EGR-4159-YK10KMXremap.bin"
+
+
+def load_gui():
+    spec = importlib.util.spec_from_file_location("dtc_gui", ROOT / "dtc_gui.py")
+    gui = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gui)
+    return gui
+
+
+@pytest.fixture()
+def app():
+    if not os.environ.get("DISPLAY"):
+        pytest.skip("no DISPLAY for tkinter")
+    gui = load_gui()
+    root = tk.Tk()
+    root.withdraw()
+    a = gui.App(root)
+    yield a, gui, root
+    root.destroy()
+
+
+def test_undo_all_button_reverts_session(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    row = a.rows["dense"][0]
+    a.work[row.status_off] = 0x06
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    a.disable()
+    assert a.undo[row.status_off] == 0x06
+    a._undo_all()
+    assert a.undo == {} and a.work[row.status_off] == 0x06
+
+def test_context_entries_and_copy(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    row = a.rows["dense"][0]
+    labels = [label for label, _ in a._context_entries("dense", row)]
+    assert labels == ["Disable", "Enable", "Restore from stock",
+                    "Copy offset(s)", "Note…"]
+    a._copy("0x0CDE72")
+    assert root.clipboard_get() == "0x0CDE72"
+
+
+# NOTE: event_generate proved unreliable on this host's Tk (events silently
+# dropped), so shortcut wiring is pinned structurally (binding exists) plus
+# behaviorally (the bound action does the right thing when invoked directly).
+
+def test_delete_bindings_disable_selected_rows(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    assert a.main_tree.bind("<Delete>") and a.dense_tree.bind("<Delete>")
+    row = a.rows["dense"][0]
+    a.work[row.status_off] = 0x06
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    a.disable()                               # the Delete binding calls this
+    assert a.work[row.status_off] == 0
+
+
+def test_ctrl_f_focuses_search(app):
+    a, gui, root = app
+    assert a.root.bind("<Control-f>")
+    root.deiconify()                          # withdrawn roots drop focus
+    root.update()
+    a._focus_search()                         # the Ctrl+F binding calls this
+    root.update()
+    assert root.focus_get() is a.search
+
+
+def test_search_has_no_delete_binding(app):
+    a, gui, root = app
+    # Delete typed in the search box must not reach disable(): no binding there
+    assert not a.search.bind("<Delete>")
+    assert not a.root.bind("<Delete>")        # not global either
+
+
+def test_name_query_shows_siblings(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    row = next(r for r in a.rows["dense"]
+               if r.name and "sensor" in r.name.lower())
+    a.search_var.set("sensor")
+    a._on_search()
+    shown = {int(i) for i in a.dense_tree.get_children()}
+    for i, r in enumerate(a.rows["dense"]):
+        if r.status_off == row.status_off:      # all 4 group members shown
+            assert i in shown
+    matched = {r.status_off for r in a.rows["dense"]
+               if "sensor" in r.name.lower()}   # every matched group included
+    for iid in a.dense_tree.get_children():     # nothing unrelated shown
+        r = a.rows["dense"][int(iid)]
+        assert ("sensor" in r.name.lower() or r.code.lower().startswith("sensor")
+                or r.status_off in matched)
+
+
+def test_checksum_banner_shown(app):
+    a, gui, root = app
+    assert a.checksum_label.cget("text") == gui.CHECKSUM_WARNING
+
+
+def test_compare_rows_collected(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    a._set_compare(str(REMAP))
+    a.run_compare()
+    assert len(a.cmp_rows) == 13            # AGENTS.md anchor: remap = 13 clears
+
+
+def test_export_writes_csv(app, tmp_path, monkeypatch):
+    a, gui, root = app
+    a._load(str(STOCK))
+    a._set_compare(str(REMAP))
+    a.run_compare()
+    out = tmp_path / "cmp.csv"
+    monkeypatch.setattr(gui.filedialog, "asksaveasfilename", lambda **k: str(out))
+    a._export_compare()
+    lines = out.read_text().splitlines()
+    assert lines[0] == "reference,kind,offset,old,new,name"
+    assert len(lines) == len(a.cmp_rows) + 1
+    assert all(l.startswith(REMAP.name + ",") for l in lines[1:])
+
+
+def test_two_reference_sections_stack(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    a._set_compare(str(STOCK))          # self-compare: 0 diffs (valid anchor)
+    a._set_compare(str(REMAP))
+    assert len(a.cmp_refs) == 2
+    a.run_compare()
+    assert len(a.cmp_sections) == 2
+    assert a.cmp_sections[0]["rows"] == [] and len(a.cmp_sections[1]["rows"]) == 13
+    assert "2 reference" in a.cmp_var.get()
+
+
+def test_save_refuses_every_reference(app, tmp_path, monkeypatch):
+    a, gui, root = app
+    errors = []
+    monkeypatch.setattr(gui.messagebox, "showerror", lambda t, m: errors.append(m))
+    ref = tmp_path / "ref.bin"          # NOT in REF_BINS — exercises the
+    ref.write_bytes(STOCK.read_bytes()) # compare-reference guard itself
+    a._load(str(STOCK))
+    a._set_compare(str(ref))
+    before = ref.read_bytes()
+    a._save(str(ref))                    # refused, nothing written
+    assert errors and ref.read_bytes() == before
+    out = tmp_path / "new.bin"
+    a._save(str(out))                    # new file still allowed
+    assert out.read_bytes() == bytes(a.work)
+
+
+def test_duplicate_reference_ignored(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    a._set_compare(str(REMAP))
+    a._set_compare(str(REMAP))
+    assert len(a.cmp_refs) == 1
+
+
+def test_status_viewer_toggle(app):
+    a, gui, root = app
+    a._load(str(STOCK))
+    a._toggle_status_view()
+    assert a.status_frame.winfo_manager() == "pack"  # withdrawn root: geometry state
+    assert len(a.status_tree.get_children()) == 282
+    a._toggle_status_view()
+    assert a.status_frame.winfo_manager() == ""
+
+
+def test_notes_show_in_rows(app, tmp_path):
+    a, gui, root = app
+    src = tmp_path / "copy.bin"
+    src.write_bytes(STOCK.read_bytes())
+    code = gui.build_main_rows(src.read_bytes())[0].code
+    Path(str(src) + ".notes.json").write_text('{"%s": "why this was disabled"}' % code)
+    a._load(str(src))
+    vals = [a.main_tree.item(str(i), "values") for i in a.main_tree.get_children()]
+    hit = next(v for v in vals if v[1] == code)
+    assert "why this was disabled" in hit[-1]
+
+
+def test_corrupt_sidecar_opens_normally(app, tmp_path):
+    a, gui, root = app
+    src = tmp_path / "c.bin"
+    src.write_bytes(STOCK.read_bytes())
+    Path(str(src) + ".notes.json").write_text("{oops")
+    a._load(str(src))                       # no exception, rows present
+    assert a.notes == {} and len(a.dense_tree.get_children()) > 0
+
+
+def test_note_dialog_saves_sidecar(app, tmp_path, monkeypatch):
+    a, gui, root = app
+    src = tmp_path / "n.bin"
+    src.write_bytes(STOCK.read_bytes())
+    a._load(str(src))
+    row = a.rows["dense"][0]
+    monkeypatch.setattr(gui.simpledialog, "askstring", lambda *a_, **kw: "checked")
+    a._note("dense", row, "0")
+    assert a.notes[row.code] == "checked"
+    assert gui.load_notes(gui.notes_path(str(src)))[row.code] == "checked"

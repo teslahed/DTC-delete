@@ -1,0 +1,91 @@
+"""CLI tests for dtc_delete.py guards, validation and dedupe (audit A1, A3-A5).
+
+Run the real CLI via subprocess against a synthetic 850 KB dump with known
+geometry, plus the real stock.bin for the baseline-refusal check.
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+CLI = ROOT / "dtc_delete.py"
+STAT_HI = 0xCE85C
+MAIN_LO = 0xCD740
+CODE_LO = 0xCDE72
+STAT_LO = 0xCE742
+
+
+@pytest.fixture(autouse=True)
+def protect_stock():
+    """The RED run of test_refuses_baseline_targets — before the CLI guard
+    existed — executed the deletion and overwrote the real stock.bin with the
+    synthetic fixture (2026-12-25 14:03). Never again: snapshot the baseline
+    and restore it if any test run touches it."""
+    stock = ROOT / "stock.bin"
+    before = stock.read_bytes()
+    yield
+    if stock.read_bytes() != before:
+        stock.write_bytes(before)  # recovery write; file was already clobbered
+        pytest.fail("stock.bin was modified during a test run — restored")
+
+
+def make_bin(path: Path) -> Path:
+    """Synthetic dump: main code 0402 at MAIN_LO, dense 4159 at CODE_LO with
+    a nonzero status byte."""
+    data = bytearray(850_000)
+    data[MAIN_LO:MAIN_LO + 2] = bytes((0x04, 0x02))
+    data[CODE_LO:CODE_LO + 2] = bytes((0x41, 0x59))
+    data[STAT_LO] = 0x06
+    path.write_bytes(bytes(data))
+    return path
+
+
+def run(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(CLI), *args],
+                          capture_output=True, text=True)
+
+
+def test_refuses_to_overwrite_the_input(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    before = bin_path.read_bytes()
+    result = run(str(bin_path), str(bin_path), "4159")
+    assert result.returncode == 2
+    assert "input" in (result.stderr + result.stdout).lower()
+    assert bin_path.read_bytes() == before
+
+
+def test_refuses_baseline_targets(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    stock = ROOT / "stock.bin"
+    before = stock.read_bytes()
+    result = run(str(bin_path), str(stock), "4159")
+    assert result.returncode == 2
+    assert stock.read_bytes() == before
+
+
+def test_rejects_invalid_code_arguments(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    result = run(str(bin_path), str(tmp_path / "out.bin"), "12")
+    assert result.returncode == 2
+    assert "4-hex" in result.stderr
+
+
+def test_missing_list_argument_is_friendly(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    result = run(str(bin_path), str(tmp_path / "out.bin"), "--list")
+    assert result.returncode == 2
+    assert "--list" in result.stderr
+
+
+def test_deletes_and_dedupes(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    out = tmp_path / "out.bin"
+    result = run(str(bin_path), str(out), "4159", "4159")
+    assert result.returncode == 0
+    assert "DUP" in result.stdout
+    data = out.read_bytes()
+    assert data[STAT_LO] == 0                      # status cleared once
+    assert data[CODE_LO:CODE_LO + 2] == bytes((0x41, 0x59))  # code intact

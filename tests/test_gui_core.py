@@ -1,0 +1,164 @@
+"""GUI CORE tests — the headless pure functions (audit A7, A12 support).
+
+Load dtc_gui via importlib from an arbitrary cwd (the module inserts its own
+directory on sys.path, so dtc_delete imports work).
+"""
+
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STOCK = ROOT / "stock.bin"
+
+
+def load_gui():
+    spec = importlib.util.spec_from_file_location("dtc_gui", ROOT / "dtc_gui.py")
+    gui = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gui)
+    return gui
+
+
+def test_looks_like_edc16_accepts_stock_and_rejects_empty_regions():
+    gui = load_gui()
+    data = STOCK.read_bytes()
+    assert gui.looks_like_edc16(data) is True
+    assert gui.looks_like_edc16(bytearray(len(data))) is False
+
+
+def test_save_guard_refuses_input_and_stock():
+    gui = load_gui()
+    assert gui.save_guard(str(STOCK), str(STOCK)) is False
+    assert gui.save_guard(str(STOCK), str(ROOT / "brand_new.bin")) is True
+
+
+def test_toggle_dense_enable_falls_back_to_stock_never_invents():
+    gui = load_gui()
+    stock_bytes = STOCK.read_bytes()
+    data = bytearray(stock_bytes)
+    # stock.bin's dense status bytes are all zero (verified 2026-12-25),
+    # so synthesize one enabled row to make the round-trip testable.
+    row = gui.build_dense_rows(data)[0]
+    data[row.status_off] = 0x06
+    row = next(r for r in gui.build_dense_rows(data)
+               if r.status_off == row.status_off)
+    assert not row.disabled
+    undo = {}
+    assert gui.toggle_dense(data, row, stock_bytes, undo, False) is True
+    assert data[row.status_off] == 0
+    assert undo[row.status_off] == 0x06
+    # session undo restores the original byte
+    assert gui.toggle_dense(data, row, stock_bytes, undo, True) is True
+    assert data[row.status_off] == 0x06
+    # with no undo and a zero stock byte, enable must not invent a value
+    zero = bytearray(len(data))
+    row2 = gui.Row(code="4159", off=row.off, status_off=row.status_off,
+                   name="", disabled=False, kind="dense")
+    assert gui.toggle_dense(zero, row2, bytes(len(zero)), {}, True) is False
+
+def test_restore_all_reverts_dense_and_main_undos():
+    gui = load_gui()
+    stock = STOCK.read_bytes()
+    b = bytearray(stock)
+    # dense: synthesize an enabled status, disable it, undo-all restores it
+    row = gui.build_dense_rows(b)[0]
+    b[row.status_off] = 0x06
+    row = next(r for r in gui.build_dense_rows(b) if r.status_off == row.status_off)
+    undo = {}
+    assert gui.toggle_dense(b, row, stock, undo, False) is True
+    assert gui.restore_all(b, undo) == 1
+    assert b[row.status_off] == 0x06
+    # main: every occurrence offset is recorded separately
+    m = gui.build_main_rows(stock)[0]
+    undo2 = {}
+    assert gui.toggle_main(b, m, undo2, False) is True
+    assert gui.restore_all(b, undo2) == len(m.offs) * 2
+    for o in m.offs:
+        assert b[o:o + 2] == stock[o:o + 2]
+    assert gui.restore_all(bytearray(b"\x00" * 10), {}) == 0
+
+
+def test_restore_all_after_enable_is_idempotent():
+    gui = load_gui()
+    stock = STOCK.read_bytes()
+    b = bytearray(stock)
+    row = gui.build_dense_rows(b)[0]
+    b[row.status_off] = 0x06
+    row = next(r for r in gui.build_dense_rows(b) if r.status_off == row.status_off)
+    undo = {}
+    gui.toggle_dense(b, row, stock, undo, False)
+    gui.toggle_dense(b, row, stock, undo, True)   # enable keeps the undo entry
+    assert gui.restore_all(b, undo) == 1
+    assert b[row.status_off] == 0x06              # back to original, no drift
+
+
+def test_context_offset_text():
+    gui = load_gui()
+    m = gui.Row(code="0402", off=0xCD740, status_off=None, name="", disabled=False,
+                kind="main", offs=[0xCD740, 0xCD900])
+    assert gui.context_offset_text(m) == "0xCD740 0xCD900"
+    d = gui.Row(code="4159", off=0xCDE72, status_off=0xCE742, name="",
+                disabled=False, kind="dense")
+    assert gui.context_offset_text(d) == "0xCDE72 0xCE742"
+
+
+def test_search_matches_name_and_code():
+    gui = load_gui()
+    assert gui.search_match("4159", "fuel",
+                            name="fuel temperature sensor, signal") is True
+    assert gui.search_match("4159", "41") is True                   # code prefix
+    assert gui.search_match("4159", "zzz", name="fuel temperature") is False
+    assert gui.search_match("4159", "") is True
+    assert gui.search_match("4159", "  FUEL  ", name="fuel temperature") is True
+
+
+def test_name_query_pulls_group_siblings():
+    gui = load_gui()
+    rows = gui.build_dense_rows(STOCK.read_bytes())
+    hit = next(r for r in rows if r.name and "sensor" in r.name.lower())
+    hits = {r.status_off for r in rows
+            if gui.search_match(r.code, "sensor", r.name)}
+    assert hit.status_off in hits
+    # the whole group shares that status byte — all 4 siblings qualify
+    assert sum(1 for r in rows if r.status_off == hit.status_off) == 4
+
+
+def test_checksum_warning_constant():
+    gui = load_gui()
+    assert "checksums not recomputed" in gui.CHECKSUM_WARNING.lower()
+    assert "cksum" in gui.CHECKSUM_WARNING.lower()
+
+
+def test_classify_diff_by_region():
+    gui = load_gui()
+    assert gui.classify_diff(gui.Diff("status", gui.STAT_LO, 0x06, 0, "")) == "status"
+    assert gui.classify_diff(gui.Diff("code", gui.MAIN_LO, 0x0402, 0, "")) == "main-code"
+    assert gui.classify_diff(gui.Diff("code", gui.CODE_LO, 0x4159, 0, "")) == "dense-code"
+
+
+def test_format_table_csv():
+    gui = load_gui()
+    out = gui.format_table_csv(("a", "b"), [("1", "2"), ("3", "4")])
+    assert out == "a,b\n1,2\n3,4\n"
+
+
+def test_status_view_rows_geometry():
+    gui = load_gui()
+    data = bytearray(STOCK.read_bytes())
+    rows = gui.status_view_rows(data)
+    assert len(rows) == gui.STAT_HI - gui.STAT_LO == 282
+    off, val, codes = rows[0]
+    assert off == gui.STAT_LO and val == data[gui.STAT_LO]
+    assert codes == tuple(gui.group_codes(data, gui.CODE_LO))
+    data[gui.STAT_LO + 1] = 0x06
+    assert gui.status_view_rows(data)[1][1] == 0x06
+
+
+def test_notes_round_trip_and_recovery(tmp_path):
+    gui = load_gui()
+    p = tmp_path / "x.bin"
+    assert gui.notes_path(str(p)) == str(p) + ".notes.json"
+    assert gui.load_notes(str(p)) == {}                    # missing -> empty
+    Path(str(p) + ".notes.json").write_text("{not json")
+    assert gui.load_notes(str(p) + ".notes.json") == {}    # corrupt -> empty
+    gui.save_notes(str(p) + ".notes.json", {"4159": "removed for DPF delete"})
+    assert gui.load_notes(str(p) + ".notes.json") == {"4159": "removed for DPF delete"}

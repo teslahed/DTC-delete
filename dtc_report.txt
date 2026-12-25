@@ -1,0 +1,144 @@
+======================================================================
+DTC PRESENCE / DELETION REPORT  (998-code baseline: 64 main + 934 dense)
+======================================================================
+
+Baseline: stock.bin.  MAIN codes = 64 unique P-codes (0xCD740-0xCDE72).
+DENSE codes = 934 chassis C-codes (0xCDE72-0xCE742), status-only deletion.
+
+MAIN: present = code nonzero;  deleted = zeroed vs stock.
+DENSE: codes always intact;  "deleted" = status byte cleared vs stock.
+Names from dtc_names.csv (manual car-verified + ISTA); blank = no source.
+
+----------------------------------------------------------------------
+stock.bin
+  md5 fee058eda980db535138662c1b489cc7
+  MAIN : present 64/64   deleted 0
+  DENSE: codes 934/934 intact   status bytes cleared 0
+
+----------------------------------------------------------------------
+stage1-DPF-EGR-4159-YK10KMXremap.bin
+  md5 3a6f6c6432c91779b452f89614e50b24
+  MAIN : present 64/64   deleted 0
+  DENSE: codes 934/934 intact   status bytes cleared 13
+  cleared groups (status byte -> 4 hidden codes):
+    0xCE777: 4507 (EGR control, control deviation), 4506, 4505 (No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS), 4508 (Coolant pump charge air cooler, plausibility)
+    0xCE778: 4500 (Rail pressure plausibility), 4501 (EGR control, control deviation), 4502 (Rail pressure plausibility), 4503 (No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS)
+    0xCE79D: 4930 (misfire detection cylinder 3), 4931 (Reducing agent, recirculating pump unit), 4932 (Air system, air to EGR mass flow, plausibility), 4933 (Air system, air to EGR mass flow, plausibility)
+    0xCE7BD: 40D4 (EGR actuator position control), 40D9, 40DE, 40DF
+    0xCE7BE: 40E4, 40E9 (EGR actuator position control), 40EE, 40EF
+    0xCE7C0: 471A (engine oil, critical oil mass), 471B (engine oil, critical oil mass), 471C (BSD, message; intelligent battery sensor (IBS): Missing), 471D
+    0xCE7C1: 472A, 472B (engine oil, critical oil viscosity), 472C (Power management: Undervoltage), 472D (Power management: Overvoltage)
+    0xCE7F1: 4154, 4159 (glow system), 415E, 415F
+    0xCE82D: 4030 (exhaust temperature sensor before catalytic converter, signal), 4031 (exhaust temperature sensor before catalytic converter, signal), 4032 (exhaust temperature sensor before catalytic converter, signal), 4033
+    0xCE82E: 452A (info - particulate filter system), 452B, 452C, 452D
+    0xCE831: 4194 (exhaust temperature sensor before particulate filter, signal), 4199 (exhaust temperature sensor before particulate filter, signal), 419E (exhaust temperature sensor before particulate filter, signal), 419F (exhaust temperature sensor before particulate filter, signal)
+    0xCE832: 4174 (particulate filter differential pressure sensor, signal), 4179 (particulate filter differential pressure sensor, signal), 417E, 417F (particulate filter differential pressure sensor, signal)
+    0xCE834: 41A4 (particulate filter system), 41A9, 41AE, 41AF
+
+----------------------------------------------------------------------
+SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin
+  md5 0dd54dbabb44c65c192216e94cb51df6
+  MAIN : present 54/64   deleted 10: 0401, 0402, 0545, 0546, 1490, 14A4, 14A5, 2453, 2454, 2455
+  DENSE: codes 894/934 intact   status bytes cleared 95   code slots zeroed 40: 40A4, 40A9, 40AE, 40AF, 40D4, 40D9, 40DE, 40DF, 40E4, 40E9, 40EE, 40EF, 43D0, 43D1, 43D2, 43D3, 43E0, 43E1, 43E2, 43E3, 4500, 4501, 4502, 4503, 4505, 4506, 4507, 4508, 452A, 452B, 452C, 452D, 4860, 4861, 4862, 4863, 4B80, 4B81, 4B82, 4B83
+  cleared groups (status byte -> 4 hidden codes):
+    0xCE777: 4507 (EGR control, control deviation), 4506, 4505 (No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS), 4508 (Coolant pump charge air cooler, plausibility)
+    0xCE778: 4500 (Rail pressure plausibility), 4501 (EGR control, control deviation), 4502 (Rail pressure plausibility), 4503 (No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS)
+    0xCE7AA: 4860 (Electric fan 2, actuation), 4861 (Electric fan 2, actuation), 4862 (Air system, air to EGR mass flow, plausibility), 4863 (cruise control)
+    0xCE7BB: 40A4 (EGR actuator position, long-term drift), 40A9, 40AE, 40AF
+    0xCE7BD: 40D4 (EGR actuator position control), 40D9, 40DE, 40DF
+    0xCE7BE: 40E4, 40E9 (EGR actuator position control), 40EE, 40EF
+    0xCE7EE: 42A0 (glow relay), 42A1 (glow relay), 42A2 (glow relay), 42A3 (glow relay)
+    0xCE7EF: 46FA (glow indicator), 46FB (glow indicator), 46FC (glow indicator), 46FD (glow indicator)
+    0xCE7F0: 4144 (glow system), 4149, 414E, 414F
+    0xCE7F1: 4154, 4159 (glow system), 415E, 415F
+    0xCE7F2: 46C0 (control unit internal 3), 46C1 (control unit internal 3), 46C2 (DDE control unit internal), 46C3 (bypass flap, low pressure compressor, activation)
+    0xCE7F3: 46D0 (control unit internal 4), 46D1 (control unit internal 4), 46D2 (control unit internal 4), 46D3 (control unit internal 4)
+    0xCE7F4: 4290 (NOx sensor after DeNOx catalytic converter, plausibility), 4291 (NOx sensor before DeNOx catalytic converter, plausibility), 4292 (Relay for coolant pump, charge air cooler, activation), 4293 (control unit internal 16)
+    0xCE7F5: 4400, 4401, 4402, 4403 (control unit internal 17)
+    0xCE7F6: 4470, 4471, 4472, 4473 (control unit internal 18)
+    0xCE7F7: 4480 (control unit internal 19), 4481 (Reducing agent changeover valve, activation), 4482 (Reducing agent active tank, feed cup, heating activation), 4483 (Rail pressure sensor, deviation test)
+    0xCE7F8: 4490 (Engine guard, safety concept), 4491 (control unit internal 20), 4492 (Automatic engine start-stop function, starter motor: Approved maximum number of starts has been reached (MSA starts under risk of moving into the running engine)), 4493 (Automatic engine start-stop function, starter motor: approved maximum number of all engine starts reached)
+    0xCE7FA: 4390 (charge air temperature sensor, signal), 4391 (charge air temperature sensor, signal), 4392 (charge air temperature sensor, signal), 4393 (Additional EGR cooler bypass flap, activation)
+    0xCE7FB: 4A40 (immobiliser interface fault), 4A41 (immobiliser interface fault), 4A42 (immobiliser interface fault), 4A43 (immobiliser interface fault)
+    0xCE7FC: 4A50 (immobiliser EEPROM rolling code storage faulty), 4A51 (immobiliser EEPROM rolling code storage faulty), 4A52 (oxygen sensor after catalytic converter, heating), 4A53 (oxygen sensor after catalytic converter, activation heating)
+    0xCE7FD: 4A60 (immobiliser tampering), 4A61 (immobiliser tampering), 4A62 (immobiliser tampering), 4A63 (immobiliser tampering)
+    0xCE7FE: 44C0 (number of requested injections limited), 44C1 (number of requested injections limited), 44C2 (number of requested injections limited), 44C3 (Number of desired injections limited)
+    0xCE7FF: 44A0 (injector bank 1, control circuit), 44A1 (injector bank 1, control circuit), 44A2 (injector bank 1, control circuit), 44A3 (injector bank 1, control circuit)
+    0xCE800: 44AA (injector bank 1, control circuit), 44AB (injector bank 1, control circuit), 44AC (injector bank 1, control circuit), 44AD (injector bank 1, control circuit)
+    0xCE801: 44B0 (injector bank 2, control circuit), 44B1 (injector bank 2, control circuit), 44B2 (injector bank 2, control circuit), 44B3 (injector bank 2, control circuit)
+    0xCE802: 44BA (injector bank 2, control circuit), 44BB (injector bank 2, control circuit), 44BC (injector bank 2, control circuit), 44BD (injector bank 2, control circuit)
+    0xCE803: 46A0 (control unit internal 1), 46A1 (control unit internal 1), 46A2 (control unit internal 1), 46A3 (control unit internal 1)
+    0xCE804: 46B0 (control unit internal 2), 46B1 (control unit internal 2), 46B2 (control unit internal 2), 46B3 (control unit internal 2)
+    0xCE805: 4440 (injector cylinder 4, control circuit), 4441 (injector cylinder 4, control circuit), 4442 (injector cylinder 4, control circuit), 4443 (injector cylinder 4, control circuit)
+    0xCE806: 444A (injector cylinder 4, control circuit), 444B (injector cylinder 4, control circuit), 444C (injector cylinder 4, control circuit), 444D (injector cylinder 4, control circuit)
+    0xCE807: 4430 (injector cylinder 3, control circuit), 4431 (injector cylinder 3, control circuit), 4432 (injector cylinder 3, control circuit), 4433 (injector cylinder 3, control circuit)
+    0xCE808: 443A (injector cylinder 3, control circuit), 443B (injector cylinder 3, control circuit), 443C (injector cylinder 3, control circuit), 443D (injector cylinder 3, control circuit)
+    0xCE80A: 4420 (injector cylinder 2, control circuit), 4421 (injector cylinder 2, control circuit), 4422 (injector cylinder 2, control circuit), 4423 (injector cylinder 2, control circuit)
+    0xCE80B: 442A (injector cylinder 2, control circuit), 442B (injector cylinder 2, control circuit), 442C (injector cylinder 2, control circuit), 442D (injector cylinder 2, control circuit)
+    0xCE80C: 4410 (injector cylinder 1, control circuit), 4411 (injector cylinder 1, control circuit), 4412 (injector cylinder 1, control circuit), 4413 (injector cylinder 1, control circuit)
+    0xCE80D: 441A (injector cylinder 1, control circuit), 441B (injector cylinder 1, control circuit), 441C (injector cylinder 1, control circuit), 441D (injector cylinder 1, control circuit)
+    0xCE80E: 4450 (injector cylinder 5, control circuit), 4451 (injector cylinder 5, control circuit), 4452 (injector cylinder 5, control circuit), 4453 (injector cylinder 5, control circuit)
+    0xCE80F: 445A (injector cylinder 5, control circuit), 445B (injector cylinder 5, control circuit), 445C (injector cylinder 5, control circuit), 445D (injector cylinder 5, control circuit)
+    0xCE810: 4460 (injector cylinder 6, control circuit), 4461 (injector cylinder 6, control circuit), 4462 (injector cylinder 6, control circuit), 4463 (injector cylinder 6, control circuit)
+    0xCE811: 446A (injector cylinder 6, control circuit), 446B (injector cylinder 6, control circuit), 446C (injector cylinder 6, control circuit), 446D (injector cylinder 6, control circuit)
+    0xCE812: 486A (Air system, air to EGR mass flow, plausibility), 486B (NOx sensor before DeNOx cat', plausibility), 486C (NOx sensor after DeNOx cat', plausibility), 486D (control unit)
+    0xCE813: 482A (energy saving mode active), 482B (energy saving mode active), 482C (energy saving mode active), 482D
+    0xCE814: 43A4 (additive pump), 43A9, 43AE, 43AF
+    0xCE815: 43B4 (additive pump), 43B9 (additive pump), 43BE (additive pump), 43BF
+    0xCE816: 43C4 (additive pump), 43C9 (additive pump), 43CE (additive pump), 43CF
+    0xCE817: 4C6A (additive pump), 4C6B (Exhaust-gas temperature controller, control deviation), 4C6C (Exhaust-gas temperature controller, control deviation), 4C6D (Exhaust-gas temperature controller, control deviation)
+    0xCE818: 4C7A (LIN bus), 4C7B (Reducing-agent metering valve, activation), 4C7C (Reducing-agent metering valve, activation), 4C7D (Temperature sensors, plausibility)
+    0xCE819: 4C8A (LIN bus), 4C8B (Exhaust backpressure before turbocharger, plausibility), 4C8C (Exhaust backpressure before turbocharger, plausibility), 4C8D
+    0xCE81A: 42D0 (power stage fault status for MIL (nv)), 42D1 (power stage fault status for MIL (nv)), 42D2 (power stage fault status for MIL (nv)), 42D3 (power stage fault status for MIL (nv))
+    0xCE81B: 4120 (DDE main relay), 4121 (DDE main relay), 4122, 4123
+    0xCE81C: 45E0, 45E1 (NOx sensor before SCR catalytic converter, plausibility), 45E2 (NOx sensor after SCR catalytic converter, plausibility), 45E3 (master/slave monitoring)
+    0xCE81D: 3EC5, 3EC6, 3EC7, 3EC8
+    0xCE81E: 45F0, 45F1 (45F1: Reducing agent, output of feed module heater power too high), 45F2 (master/slave monitoring), 45F3 (master/slave monitoring)
+    0xCE81F: 4790, 4791, 4792 (master/slave monitoring), 4793 (master/slave monitoring)
+    0xCE820: 4300 (Delivery control valve, activation), 4301 (Exhaust gas recirculation control, function), 4302 (quantity control valve, control circuit), 4303 (quantity control valve, control circuit)
+    0xCE821: 4310 (quantity control valve, control circuit), 4311 (Fuel injection rate, plausibility), 4312 (Fuel injection rate, plausibility), 4313 (Exhaust gas recirculation-rate control, control deviation)
+    0xCE822: 4320 (Delivery control valve, activation), 4321 (quantity control valve, control circuit), 4322 (NOx sensor before SCR catalytic converter, NOx plausibility), 4323 (NOx sensor before SCR catalytic converter, NOx plausibility)
+    0xCE823: 4730 (quantity control valve current control), 4731 (quantity control valve current control), 4732 (quantity control valve current control), 4733 (Power management: Total discharge)
+    0xCE824: 4700, 4701, 4702 (Intelligent battery sensor (IBS): Internal voltage measurement implausible), 4703 (control unit internal 7)
+    0xCE825: 48F0 (CAN bus A), 48F1 (CAN bus A), 48F2 (CAN bus A), 48F3 (CAN bus A)
+    0xCE826: 4910 (CAN bus B), 4911 (CAN bus B), 4912 (CAN bus B), 4913 (CAN bus B)
+    0xCE827: 3F0A, 3F0B, 3F0C, 3F0D
+    0xCE828: CD8B, 454B (Private CAN bus (master)), 454C (Private CAN bus (master)), 454D (Private CAN bus (master))
+    0xCE829: CD87, 453B (powertrain CAN bus), 453C (powertrain CAN bus), 453D (powertrain CAN bus)
+    0xCE82A: 42C0 (oil pressure warning lamp, control circuit), 42C1 (oil pressure warning lamp, control circuit), 42C2 (oil pressure warning lamp, control circuit), 42C3 (oil pressure warning lamp, control circuit)
+    0xCE82B: 4740 (control unit internal 11), 4741 (Relay, pre-supply pump, activation), 4742 (Oxygen sensor, plausibility), 4743 (Oxygen sensor after catalytic converter, plausibility)
+    0xCE82C: 3EB0, 3EB1, 3EB2, 3EB3
+    0xCE82D: 4030 (exhaust temperature sensor before catalytic converter, signal), 4031 (exhaust temperature sensor before catalytic converter, signal), 4032 (exhaust temperature sensor before catalytic converter, signal), 4033
+    0xCE82E: 452A (info - particulate filter system), 452B, 452C, 452D
+    0xCE82F: 4530 (boost pressure control, control deviation), 4531 (Oil level sensor, plausibility), 4532 (Oil level sensor, plausibility), 4533 (Oil level sensor, plausibility)
+    0xCE830: 4520 (Preheating control unit, diagnosis feedback), 4521 (boost pressure control, control deviation), 4522 (Preheating control unit, diagnosis feedback), 4523
+    0xCE831: 4194 (exhaust temperature sensor before particulate filter, signal), 4199 (exhaust temperature sensor before particulate filter, signal), 419E (exhaust temperature sensor before particulate filter, signal), 419F (exhaust temperature sensor before particulate filter, signal)
+    0xCE832: 4174 (particulate filter differential pressure sensor, signal), 4179 (particulate filter differential pressure sensor, signal), 417E, 417F (particulate filter differential pressure sensor, signal)
+    0xCE833: 4184 (particulate filter differential pressure sensor, plausibility), 4189, 418E, 418F
+    0xCE834: 41A4 (particulate filter system), 41A9, 41AE, 41AF
+    0xCE835: 41B4 (particulate filter system), 41B9, 41BE, 41BF
+    0xCE836: 41C4 (particulate filter system), 41C9, 41CE, 41CF
+    0xCE837: 41D4 (particulate filter system), 41D9, 41DE, 41DF
+    0xCE838: 4160 (low pressure pump relay, control circuit), 4161 (low pressure pump relay, control circuit), 4162 (low pressure pump relay, control circuit), 4163 (low pressure pump relay, control circuit)
+    0xCE839: 3F30, 3F31, 3F32, 3F33
+    0xCE83A: 3F40, 3F41, 3F42, 3F43
+    0xCE83B: 4560 (rail pressure plausibility, quantity controlled), 4561 (Supply voltage 4), 4562 (Supply voltage 4), 4563 (Rail-pressure plausibility delivery-controlled)
+    0xCE83C: 4570 (rail pressure plausibility, quantity controlled), 4571 (No message (active cruise control, 0x193), receiver DDE, transmitter ACC), 4572, 4573
+    0xCE83D: 4580 (rail pressure plausibility, quantity controlled), 4581 (4581CE Reducing-agent pressure line heating, activation), 4582 (Reducing agent active tank heating activation), 4583 (Message (CALId-CVN from NOx sensor after DeNOx cat, 0x35B, CAN sensor))
+    0xCE83E: 4590 (rail pressure plausibility, quantity controlled), 4591 (Smooth running controller, function), 4592 (Smooth running controller, cylinder 4), 4593 (Smooth running controller, cylinder 2)
+    0xCE83F: 45A0 (rail pressure plausibility, quantity controlled), 45A1 (Preheating control unit, production mode active), 45A2, 45A3 (Coolant temperature sensor after charge air intercooler, signal)
+    0xCE840: 45C0 (rail pressure plausibility, quantity controlled (nv)), 45C1 (Post-injection, plausibility), 45C2 (NOx sensor after SCR catalytic converter, plausibility), 45C3 (NOx sensor before SCR catalytic converter, plausibility)
+    0xCE841: 4B80 (rail pressure plausibility, quantity controlled (nv)), 4B81 (Exhaust-gas recirculation-rate control, control deviation), 4B82 (Exhaust-gas recirculation-rate control, control deviation), 4B83 (Message (REFUEL QUANTITY, 0x311))
+    0xCE842: 41E4, 41E9 (rail pressure plausibility, quantity controlled (fuel empty strategy)), 41EE (rail pressure plausibility, quantity controlled (fuel empty strategy)), 41EF (rail pressure plausibility, quantity controlled (fuel empty strategy))
+    0xCE843: 41F4 (rail pressure plausibility, quantity controlled (fuel empty strategy)), 41F9 (SCR system: System error and poor urea/water mixture quality detected), 41FE, 41FF
+    0xCE844: 4710, 4711 (control unit internal 8), 4712 (control unit internal 8), 4713 (control unit internal 8)
+    0xCE845: 4670 (supply voltage 1), 4671 (supply voltage 1), 4672 (Charging pressure actuator VNT 2, status line), 4673 (Charging pressure actuator VNT 2, status line)
+    0xCE846: 4680 (supply voltage 2), 4681 (supply voltage 2), 4682 (Intelligent alternator control, no coding), 4683 (Intelligent battery sensor (IBS): Wake-up line, short to earth or B+)
+    0xCE850: 43D0, 43D1 (throttle actuator, control circuit), 43D2, 43D3
+    0xCE851: 43E0, 43E1, 43E2 (throttle actuator, control circuit), 43E3 (throttle actuator, control circuit)
+
+----------------------------------------------------------------------
+stage1--YK10KMXorig.bin
+  md5 8788555719c227a114d17983f2dc87df
+  MAIN : present 64/64   deleted 0
+  DENSE: codes 934/934 intact   status bytes cleared 0

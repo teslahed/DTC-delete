@@ -1,0 +1,953 @@
+#!/usr/bin/env python3
+"""
+DTC GUI — single-file tkinter tool for browsing, deleting and restoring DTCs
+in EDC16C35 flash dumps.
+
+Geometry and primitives are reused from dtc_delete.py by import (never
+restated). Deletion semantics (user-confirmed, see AGENTS.md):
+
+  dense delete = clear the status byte only (2-byte code intact; hides the
+                 4 group siblings sharing that status byte). Reversible.
+  main delete  = zero the 2-byte code at every occurrence. Reversible.
+
+Task 1 delivers the pure core below ('# CORE'): importable, headless, no Tk
+at import time. Task 2 appends the tkinter layer ('# GUI').
+"""
+
+import csv
+import io
+import json
+import os
+import re
+import sys
+from dataclasses import dataclass, field
+
+# Make `import dtc_delete` work no matter the cwd (tests load this module
+# via importlib from an arbitrary cwd; direct runs likewise).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from dtc_delete import (CODE_HI, CODE_LO, MAIN_HI, MAIN_LO, STAT_HI, STAT_LO,
+                        group_codes, scan, status_for, u16)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Hard rule (AGENTS.md): this tool never recomputes checksums. The banner is
+# shown at all times; saving flags the output as checksum-stale.
+CHECKSUM_WARNING = ("Checksums NOT recomputed — recompute before flashing "
+                    "(decomp/CKSUM*)")
+NAMES_CSV = os.path.join(HERE, "dtc_names.csv")
+DENSE_LIST = os.path.join(HERE, "dense_cluster_dtc_list.txt")
+STOCK_BIN = os.path.join(HERE, "stock.bin")
+
+
+# CORE
+
+_NAMES = None
+
+
+def load_names():
+    """dtc_names.csv (code,name,source) is the single name source.
+    Loaded once; quoted CSV fields tolerated; unnamed = blank."""
+    global _NAMES
+    if _NAMES is None:
+        _NAMES = {}
+        with open(NAMES_CSV, newline="") as f:
+            for row in csv.DictReader(f):
+                code = (row.get("code") or "").strip().upper()
+                if code:
+                    _NAMES[code] = (row.get("name") or "").strip()
+    return _NAMES
+
+
+@dataclass
+class Row:
+    code: str              # 4-hex-digit string
+    off: int               # first code offset
+    status_off: int | None  # dense status byte offset, None for main rows
+    name: str              # may be ""
+    disabled: bool
+    kind: str              # "main" | "dense"
+    offs: list = field(default_factory=list)  # every occurrence (main codes may repeat)
+    group_head: str = ""   # dense only: first nonzero code of the status-byte
+                           # group ("----" if the whole group is zero)
+
+
+def build_main_rows(data):
+    """One row per nonzero main P-code (region has 64 unique codes).
+    Main rows carry no status byte; disabled is False (nonzero by
+    construction — a zeroed code would show up only after toggling)."""
+    names = load_names()
+    _, main = scan(data)
+    rows = []
+    for value, offs in main.items():
+        code = f"{value:04X}"
+        rows.append(Row(code=code, off=offs[0], status_off=None,
+                        name=names.get(code, ""), disabled=False,
+                        kind="main", offs=list(offs)))
+    rows.sort(key=lambda r: r.off)
+    return rows
+
+
+def build_dense_rows(data):
+    """Exactly 934 rows — one per DTC in dense_cluster_dtc_list.txt (the
+    934-code basis, NOT all 1128 dense slots). disabled = status byte == 0."""
+    names = load_names()
+    rows = []
+    for off, code in _dense_list_codes():
+        st = status_for(off)
+        grp = [v for v in group_codes(data, off) if v]
+        rows.append(Row(code=code, off=off, status_off=st,
+                        name=names.get(code, ""), disabled=(data[st] == 0),
+                        kind="dense",
+                        group_head=f"{grp[0]:04X}" if grp else "----"))
+    return rows
+
+
+def _dense_list_codes():
+    """(offset, code) pairs from dense_cluster_dtc_list.txt — 934 entries.
+    Parsed from the END of each line: `name  0xOFF  CODE signal|electrical`
+    (the name may be absent; section headers and prose lines never match)."""
+    out = []
+    with open(DENSE_LIST) as f:
+        for line in f:
+            t = line.split()
+            if (len(t) >= 3 and t[-1] in ("signal", "electrical")
+                    and re.fullmatch(r"[0-9A-F]{4}", t[-2])
+                    and t[-3].startswith("0x")):
+                out.append((int(t[-3], 16), t[-2].upper()))
+    return out
+
+
+def toggle_main(b, row, undo, enable):
+    """Mutate bytearray b in place.
+    Disable: zero every occurrence offset, remembering each old byte in
+    undo keyed by offset. Enable: restore from undo. Returns True if bytes
+    changed."""
+    if enable:
+        changed = False
+        for o in row.offs:
+            if o in undo:
+                b[o] = undo[o]
+                b[o + 1] = undo[o + 1]
+                changed = True
+        return changed
+    changed = False
+    for o in row.offs:
+        if b[o] or b[o + 1]:
+            undo.setdefault(o, b[o])        # keep first-seen value: safe on re-toggle
+            undo.setdefault(o + 1, b[o + 1])
+            b[o] = 0
+            b[o + 1] = 0
+            changed = True
+    return changed
+
+
+def toggle_dense(b, row, stock_data, undo, enable):
+    """Mutate bytearray b in place.
+    Disable: clear the status byte, remembering the old value in
+    undo[status_off]. Enable: restore undo[status_off] if present, else
+    stock_data[status_off]; if that resolves to 0, change nothing and return
+    False — 'stock has no value', never invented. Returns True when the
+    status byte ends up set to a nonzero value."""
+    st = row.status_off
+    if not enable:
+        if b[st] == 0:
+            return False
+        undo.setdefault(st, b[st])
+        b[st] = 0
+        return True
+    old = undo.get(st, stock_data[st])
+    if old == 0:
+        return False  # nothing to restore — report "stock has no value"
+    b[st] = old
+    return True
+
+
+def context_offset_text(row):
+    """Offsets for the clipboard: main rows list EVERY occurrence; dense rows
+    list the code offset and its status-byte offset."""
+    if row.kind == "main":
+        return " ".join(f"0x{o:05X}" for o in row.offs)
+    return f"0x{row.off:05X} 0x{row.status_off:05X}"
+
+
+def restore_all(b, undo):
+    """Restore every undo entry in place; returns the count restored.
+    Caller clears undo afterwards. Idempotent: enabling keeps the undo
+    entry, so restoring twice lands on the same original bytes."""
+    for o, v in undo.items():
+        b[o] = v
+    return len(undo)
+
+
+@dataclass
+class Diff:
+    kind: str  # "code" | "status"
+    off: int
+    old: int
+    new: int
+    name: str
+
+
+def compare_bins(a, b):
+    """Diff every DTC-region byte: main codes (step 2), dense codes
+    (step 2), dense status (step 1). old from a, new from b. Names from
+    dtc_names.csv (status diffs named by their group's first code in a)."""
+    names = load_names()
+    diffs = []
+    for lo, hi, step, kind in ((MAIN_LO, MAIN_HI, 2, "code"),
+                               (CODE_LO, CODE_HI, 2, "code"),
+                               (STAT_LO, STAT_HI, 1, "status")):
+        for o in range(lo, hi, step):
+            if kind == "code":
+                va, vb = u16(a, o), u16(b, o)
+                if va == vb:
+                    continue
+                name = _name_for(names, va or vb)
+            else:
+                va, vb = a[o], b[o]
+                if va == vb:
+                    continue
+                name = _name_for(names, u16(a, CODE_LO + (o - STAT_LO) * 8))
+            diffs.append(Diff(kind, o, va, vb, name))
+    return diffs
+
+
+def classify_diff(d):
+    """Display category for a diff: status byte, main-region code or
+    dense-region code (extracted from run_compare's inline logic)."""
+    if d.kind == "status":
+        return "status"
+    return "main-code" if MAIN_LO <= d.off < MAIN_HI else "dense-code"
+
+
+def format_table_csv(headers, rows):
+    """Headers + rows -> CSV text (\\n line endings, quoting per csv rules)."""
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(headers)
+    w.writerows(rows)
+    return buf.getvalue()
+
+
+def status_view_rows(data):
+    """Read-only view of the dense status region: one row per status byte —
+    (offset, value, the 4 group code values sharing it)."""
+    rows = []
+    for i, off in enumerate(range(STAT_LO, STAT_HI)):
+        base = CODE_LO + i * 8  # first code offset of this byte's 4-slot group
+        rows.append((off, data[off], tuple(group_codes(data, base))))
+    return rows
+
+
+def notes_path(p):
+    """Sidecar path for per-code notes: <binfile>.notes.json beside the bin."""
+    return p + ".notes.json"
+
+
+def load_notes(p):
+    """Notes dict; missing or corrupt sidecar -> {} (never blocks opening)."""
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            notes = json.load(f)
+        return notes if isinstance(notes, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_notes(p, notes):
+    """Write the sidecar (sorted keys, indent 2) for human diffing."""
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(notes, f, sort_keys=True, indent=2)
+
+
+def _name_for(names, code_value):
+    return names.get(f"{code_value:04X}", "") if code_value else ""
+
+
+def save_guard(in_path, out_path):
+    """False if out resolves to the input path, or to stock.bin (always
+    refused); True otherwise. The GUI only ever saves to a NEW file."""
+    out = os.path.realpath(out_path)
+    if out == os.path.realpath(in_path):
+        return False
+    if out == os.path.realpath(STOCK_BIN):
+        return False
+    return True
+
+
+def looks_like_edc16(data):
+    """True if the main and dense code regions hold plausible nonzero codes.
+    Catches empty/corrupt files that pass the size gate; a random file of the
+    right size cannot be ruled out without EDC16 signatures."""
+    main_hits = sum(1 for o in range(MAIN_LO, MAIN_HI, 2) if u16(data, o))
+    dense_hits = sum(1 for o in range(CODE_LO, CODE_HI, 2) if u16(data, o))
+    return main_hits > 0 and dense_hits > 0
+
+
+def search_match(code, query, name=""):
+    """True if the row matches the search query: empty (or whitespace-only)
+    query matches everything; '0x'/'0X' prefix tolerated; case-insensitive;
+    prefix match on the hex code OR substring match on the descriptive name."""
+    q = query.strip().lower().removeprefix("0x")
+    if not q:
+        return True
+    return code.lower().startswith(q) or q in name.lower()
+
+
+# GUI
+
+# tkinter is imported here: a plain module import needs no display and opens
+# no window (the headless `import dtc_gui` check relies on that). The core
+# above stays pure — no Tk objects exist outside main()/App.
+import hashlib
+import tkinter as tk
+from tkinter import filedialog, messagebox, simpledialog, ttk
+
+# AGENTS.md hard rule: stock.bin and the three reference bins are baselines —
+# never a SAVE target. save_guard() refuses the input path and stock.bin; the
+# GUI additionally refuses these three here. Inputs open read-only, and the
+# tool only ever writes to a NEW user-chosen file — never to any input, under
+# any code path.
+REF_BINS = ("stage1-DPF-EGR-4159-YK10KMXremap.bin",
+            "SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
+            "stage1--YK10KMXorig.bin")
+
+
+class App:
+    """Thin wiring over the pure core: owns the Tk widgets, the working
+    bytearray, the session undo dict, and the status bar. All byte logic
+    lives in CORE."""
+
+    def __init__(self, root):
+        self.root = root
+        root.title("DTC GUI — EDC16C35 DTCs")
+        self.data = None        # raw bytes of the opened file (never written)
+        self.work = None        # bytearray working copy
+        self.undo = {}          # byte offset -> old byte (session undo)
+        self.stock = None       # stock.bin bytes; loaded once, enable fallback
+        self.in_path = None
+        self.notes = {}        # per-code notes from the .notes.json sidecar
+        self.cmp_refs = []     # list of (path, data) — every compare baseline
+        self.cmp_sections = [] # one dict per ref: path/frame/tree/rows
+        self.cmp_rows = []     # displayed compare rows (reference basename first)
+        self.rows = {"main": [], "dense": []}
+        self.active = "main"    # table Disable/Enable act on (follows focus)
+
+        top = ttk.Frame(root, padding=4)
+        top.pack(side="top", fill="x")
+        ttk.Button(top, text="Open…", command=self.open_file).pack(side="left")
+        self.path_var = tk.StringVar(value="no file open")
+        ttk.Label(top, textvariable=self.path_var).pack(side="left", padx=8)
+        self.search_var = tk.StringVar()
+        self.search = ttk.Entry(top, textvariable=self.search_var, width=10)
+        self.search.pack(side="left")
+        self.search.bind("<KeyRelease>", self._on_search)
+        self.search.bind("<Return>", self._search_jump)
+        # keyboard shortcuts: Ctrl+F focuses search (root-wide), Delete on a
+        # tree disables its selected rows (search entry is untouched).
+        self.root.bind("<Control-f>", lambda e: self._focus_search())
+        ttk.Button(top, text="Status view", command=self._toggle_status_view).pack(side="left", padx=4)
+        ttk.Button(top, text="Compare with…", command=self.pick_compare).pack(side="right")
+        ttk.Button(top, text="Export compare…", command=self._export_compare).pack(side="right")
+        ttk.Button(top, text="Compare", command=self.run_compare).pack(side="right")
+        self.cmp_var = tk.StringVar(value="")
+        ttk.Label(top, textvariable=self.cmp_var).pack(side="right", padx=8)
+
+        center = ttk.Frame(root, padding=4)
+        center.pack(side="top", fill="both", expand=True)
+        self.main_tree = self._make_table(
+            center, "MAIN P-codes (no status bytes)",
+            ("state", "code", "offset", "name"), (44, 64, 84, 320), bg="#e8eef7")
+        self.dense_tree = self._make_table(
+            center, "DENSE chassis (934 codes)",
+            ("state", "code", "group", "offset", "status", "name"),
+            (44, 64, 64, 84, 64, 320), bg="#eaf3ea")
+        # alternating bands mark 4-slot group boundaries (user-decided);
+        # dense rows carry a band tag instead of the plain "row" tag.
+        self.dense_tree.tag_configure("g0", background="#eaf3ea")
+        self.dense_tree.tag_configure("g1", background="#d8e6d8")
+        # right-click opens the row context menu (disable/enable/restore/copy)
+        self.main_tree.bind("<Button-3>", lambda e: self._context_menu("main", e))
+        self.dense_tree.bind("<Button-3>", lambda e: self._context_menu("dense", e))
+        # Delete key = Disable on the focused table's selection
+        self.main_tree.bind("<Delete>", lambda e: self.disable())
+        self.dense_tree.bind("<Delete>", lambda e: self.disable())
+
+        # Compare sections are built per reference in run_compare (stacked
+        # above self.bottom); no pre-built single compare table.
+
+        # side="bottom" stacks upward: status bar first => very bottom.
+        self.status_var = tk.StringVar(value="open a bin to begin")
+        ttk.Label(root, textvariable=self.status_var, relief="sunken",
+                  anchor="w", padding=2).pack(side="bottom", fill="x")
+        self.bottom = ttk.Frame(root, padding=4)
+        self.bottom.pack(side="bottom", fill="x")
+        # persistent checksum warning, stacked directly above the button row
+        self.checksum_label = ttk.Label(root, text=CHECKSUM_WARNING,
+                                        foreground="#b00000", padding=2)
+        self.checksum_label.pack(side="bottom", fill="x")
+        ttk.Button(self.bottom, text="Disable", command=self.disable).pack(side="left")
+        ttk.Button(self.bottom, text="Enable", command=self.enable).pack(side="left", padx=4)
+        ttk.Button(self.bottom, text="Restore from stock",
+                   command=self.restore_stock).pack(side="left", padx=4)
+        ttk.Button(self.bottom, text="Undo all", command=self._undo_all).pack(side="left", padx=4)
+        ttk.Button(self.bottom, text="Clear compares",
+                   command=self._reset_compare).pack(side="left", padx=4)
+        ttk.Button(self.bottom, text="Save as…", command=self.save).pack(side="right")
+
+    def _make_table(self, parent, title, columns, widths, bg=None, wire=True):
+        frame = ttk.LabelFrame(parent, text=title, padding=2)
+        tree = ttk.Treeview(frame, columns=columns, show="headings",
+                            selectmode="extended")
+        for c, w in zip(columns, widths):
+            tree.heading(c, text=c)
+            tree.column(c, width=w, stretch=(c == "name"))
+        vsb = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=vsb.set)
+        tree.pack(side="left", fill="both", expand=True)
+        vsb.pack(side="right", fill="y")
+        if bg:  # visually distinct accents per panel (user-decided)
+            tree.tag_configure("row", background=bg)
+        if wire:
+            tree.bind("<<TreeviewSelect>>", self._on_select)
+            tree.bind("<FocusIn>", self._on_focus)
+        frame.pack(side="left", fill="both", expand=True, padx=4)
+        return tree
+
+    # -- events ---------------------------------------------------------
+
+    def _on_focus(self, event):
+        self.active = "main" if event.widget is self.main_tree else "dense"
+
+    def _on_select(self, event):
+        kind = "main" if event.widget is self.main_tree else "dense"
+        sel = event.widget.selection()
+        if not sel or not self.work:
+            return
+        row = self.rows[kind][int(sel[0])]
+        info = self._sel_info(kind, row)
+        if len(sel) > 1:
+            info = f"{len(sel)} selected — {info}"
+        self.status_var.set(info)
+
+    def _sel_info(self, kind, row):
+        """Status-bar selection info: hex offsets, code/status bytes, name,
+        group members (dense), pending-undo count."""
+        name = f" | {row.name}" if row.name else ""
+        if kind == "main":
+            offs = " ".join(f"0x{o:05X}" for o in row.offs)
+            return (f"P{row.code} @ {offs} | bytes {self.work[row.off]:02X} "
+                    f"{self.work[row.off + 1]:02X}{name} | undo {len(self.undo)}")
+        st = row.status_off
+        grp = " ".join(f"{v:04X}" for v in group_codes(self.work, row.off))
+        return (f"{row.code} @ 0x{row.off:05X} | status 0x{st:05X} = "
+                f"0x{self.work[st]:02X} | group {grp}{name} | undo {len(self.undo)}")
+
+    def _on_search(self, event=None):
+        """Live-filter both panels by code prefix or name substring; counts."""
+        if not self.rows["main"] and not self.rows["dense"]:
+            return  # nothing loaded yet
+        q = self.search_var.get()
+        self._fill(q)
+        m = len(self.main_tree.get_children())
+        d = len(self.dense_tree.get_children())
+        if q.strip():
+            self.status_var.set(
+                f"search {q.strip()!r}: {m + d} match(es) — main {m}, dense {d}")
+        else:
+            self.status_var.set("search cleared — all rows shown")
+
+    def _search_jump(self, event=None):
+        """Enter: select + scroll to the first match (dense panel first,
+        then main). No-op on an empty query."""
+        q = self.search_var.get()
+        if not self.work or not q.strip():
+            return
+        for kind, tree in (("dense", self.dense_tree), ("main", self.main_tree)):
+            for iid in tree.get_children():  # filtered view: visible rows only
+                row = self.rows[kind][int(iid)]
+                if search_match(row.code, q, row.name):
+                    self.active = kind
+                    tree.selection_set(iid)
+                    tree.focus(iid)
+                    tree.see(iid)
+                    return
+        self.status_var.set(f"no match for {q.strip()!r}")
+
+    # -- open / load ------------------------------------------------------
+
+    def open_file(self):
+        path = filedialog.askopenfilename(
+            title="Open flash dump (read-only)",
+            filetypes=[("Binary", "*.bin"), ("All files", "*")])
+        if path:
+            self._load(path)
+
+    def _load(self, path):
+        with open(path, "rb") as f:
+            data = f.read()  # read-only: inputs are never written
+        if len(data) < STAT_HI:  # too small for the DTC regions: refuse before
+            messagebox.showerror(  # touching state — no half-loaded session
+                "Bad file",
+                f"{os.path.basename(path)} is smaller than the DTC regions "
+                f"({len(data)} < {STAT_HI} bytes) — not a valid flash dump.")
+            return
+        if not looks_like_edc16(data):
+            messagebox.showerror(
+                "Bad file",
+                f"{os.path.basename(path)} has no codes in the DTC regions — "
+                "not a valid EDC16 dump.")
+            return
+        if self.stock is None:  # loaded once; dense enable fallback
+            try:
+                with open(STOCK_BIN, "rb") as f:
+                    self.stock = f.read()
+            except OSError as e:
+                messagebox.showerror(
+                    "stock.bin unavailable",
+                    f"Cannot load stock.bin ({e}) — dense enable/restore "
+                    "needs it as the fallback source.")
+                return
+        self.data, self.work = data, bytearray(data)
+        self.undo = {}
+        self.in_path = path
+        self.notes = load_notes(notes_path(path))  # sidecar; corrupt -> {}
+        self.rows["main"] = build_main_rows(data)
+        self.rows["dense"] = build_dense_rows(data)
+        self.search_var.set("")  # fresh session: no stale filter
+        self._fill()
+        self._reset_compare()
+        self.path_var.set(os.path.basename(path))
+        self.status_var.set(
+            f"opened {path}: {len(self.rows['main'])} main codes, "
+            f"{len(self.rows['dense'])} dense rows")
+
+    def _fill(self, query=""):
+        """(Re)build both panels; with a query, insert only matching rows —
+        iid stays the original row index so selection/toggle mapping holds.
+        A dense match also shows its whole group (siblings share the status
+        byte); dense rows carry an alternating band tag per group."""
+        q = query.strip()
+        grp_hits = {r.status_off for r in self.rows["dense"]
+                    if search_match(r.code, q, r.name)}
+        for kind, tree in (("main", self.main_tree), ("dense", self.dense_tree)):
+            tree.delete(*tree.get_children())
+            for i, row in enumerate(self.rows[kind]):
+                if kind == "main":
+                    if search_match(row.code, q, row.name):
+                        tree.insert("", "end", iid=str(i),
+                                    values=self._main_vals(row), tags=("row",))
+                else:
+                    if (search_match(row.code, q, row.name)
+                            or row.status_off in grp_hits):
+                        band = "g0" if (row.status_off - STAT_LO) % 2 == 0 else "g1"
+                        tree.insert("", "end", iid=str(i),
+                                    values=self._dense_vals(row), tags=(band,))
+
+    def _display_name(self, row):
+        """Name plus any per-code session note from the sidecar."""
+        note = self.notes.get(row.code, "")
+        return row.name + (" — " + note if note else "")
+
+    def _main_vals(self, row):
+        on = any(self.work[o] or self.work[o + 1] for o in row.offs)
+        return ("✓" if on else "✗", row.code, f"0x{row.off:05X}",
+                self._display_name(row))
+
+    def _dense_vals(self, row):
+        st = row.status_off
+        return ("✓" if self.work[st] else "✗", row.code, row.group_head,
+                f"0x{row.off:05X}", f"0x{self.work[st]:02X}",
+                self._display_name(row))
+
+    def _refresh(self, rows):
+        for kind, row, iid in rows:
+            tree = self.main_tree if kind == "main" else self.dense_tree
+            vals = self._main_vals(row) if kind == "main" else self._dense_vals(row)
+            tree.item(iid, values=vals)
+
+    def _refresh_all(self, rows):
+        """Refresh the selected rows AND every visible dense row sharing
+        their status byte — group siblings must never show stale values."""
+        st_hit = {row.status_off for kind, row, _ in rows if kind == "dense"}
+        todo = list(rows)
+        seen = {(kind, iid) for kind, _, iid in rows}
+        if st_hit:
+            for iid in self.dense_tree.get_children():
+                row = self.rows["dense"][int(iid)]
+                if row.status_off in st_hit and ("dense", iid) not in seen:
+                    todo.append(("dense", row, iid))
+        self._refresh(todo)
+
+    def _group_note(self, row, verb):
+        grp = "/".join(f"{v:04X}" for v in group_codes(self.work, row.off))
+        return (f"{row.code} → group {grp} {verb} "
+                f"(status 0x{row.status_off:05X})")
+
+    # -- toggles ----------------------------------------------------------
+
+    def _selected_rows(self):
+        """Selected rows from whichever table HAS a selection; when both do,
+        prefer the focused one (self.active). Buttons act where the rows are,
+        not wherever focus happens to sit."""
+        if not self.work:
+            return []
+        order = (self.active, "dense" if self.active == "main" else "main")
+        for kind in order:
+            tree = self.main_tree if kind == "main" else self.dense_tree
+            sel = tree.selection()
+            if sel:
+                return [(kind, self.rows[kind][int(i)], i) for i in sel]
+        return []
+
+    def disable(self):
+        if not self.work:
+            self.status_var.set("open a file first")
+            return
+        rows = self._selected_rows()
+        changed = 0
+        notes = []
+        for kind, row, _ in rows:
+            if kind == "dense":
+                if toggle_dense(self.work, row, self.stock, self.undo, False):
+                    changed += 1
+                    notes.append(self._group_note(row, "hidden"))
+            else:
+                changed += toggle_main(self.work, row, self.undo, False)
+        self._refresh_all(rows)
+        base = f"disable: {changed} of {len(rows)} row(s) changed"
+        if notes:
+            base += " — " + "; ".join(notes)
+        self.status_var.set(f"{base}; undo {len(self.undo)}")
+
+    def enable(self):
+        if not self.work:
+            self.status_var.set("open a file first")
+            return
+        rows = self._selected_rows()
+        fails = []
+        notes = []
+        for kind, row, _ in rows:
+            if kind == "dense":
+                # False <=> resolved value (undo else stock) is 0: never invented.
+                if toggle_dense(self.work, row, self.stock, self.undo, True):
+                    notes.append(self._group_note(row, "restored"))
+                else:
+                    fails.append("dense re-enable needs a session undo or a "
+                                 "nonzero stock byte")
+            else:
+                if not toggle_main(self.work, row, self.undo, True):
+                    fails.append("main enable cannot restore without a "
+                                 "session undo value")
+        self._refresh_all(rows)
+        base = (f"enable: {len(notes)} restored, {len(fails)} not possible; "
+                f"undo {len(self.undo)}")
+        if notes:
+            base += " — " + "; ".join(notes)
+        if fails:
+            base += f" | {fails[0]}"
+            if len(fails) > 1:
+                base += f" (+{len(fails) - 1} more)"
+        self.status_var.set(base)
+
+    def restore_stock(self):
+        """Dense: drop the session undo, then enable from the stock byte.
+        Main: stock.bin carries no per-row metadata, so 'restore' copies the
+        stock's 2 bytes at the SAME offsets when nonzero (brief-mandated); if
+        the loaded bin differs from stock there, this is not a true
+        original-value restore. Unavailable when stock is zero there."""
+        if not self.work:
+            self.status_var.set("open a file first")
+            return
+        rows = self._selected_rows()
+        fails = []
+        notes = []
+        for kind, row, _ in rows:
+            if kind == "dense":
+                self.undo.pop(row.status_off, None)
+                if toggle_dense(self.work, row, self.stock, self.undo, True):
+                    notes.append(self._group_note(row, "restored from stock"))
+                else:
+                    fails.append("stock has no value — dense restore unavailable")
+            else:
+                hit = False
+                for o in row.offs:
+                    v = u16(self.stock, o)
+                    if v:
+                        self.work[o] = v >> 8
+                        self.work[o + 1] = v & 0xFF
+                        self.undo.pop(o, None)
+                        self.undo.pop(o + 1, None)
+                        hit = True
+                if not hit:
+                    fails.append("stock has no value at these offsets — main "
+                                 "restore unavailable")
+        self._refresh_all(rows)
+        base = (f"restore from stock: {len(notes)} restored, "
+                f"{len(fails)} not possible; undo {len(self.undo)}")
+        if notes:
+            base += " — " + "; ".join(notes)
+        if fails:
+            base += f" | {fails[0]}"
+            if len(fails) > 1:
+                base += f" (+{len(fails) - 1} more)"
+        self.status_var.set(base)
+
+    def _undo_all(self):
+        """Revert every session change at once (undo dict -> working bytes)."""
+        if not self.work:
+            self.status_var.set("open a file first")
+            return
+        if not self.undo:
+            self.status_var.set("nothing to undo")
+            return
+        n = restore_all(self.work, self.undo)
+        self.undo = {}
+        self._fill()
+        self.status_var.set(f"undo all: {n} byte(s) restored")
+
+    def _context_entries(self, kind, row, iid=None):
+        """Right-click menu entries for a row."""
+        return [
+            ("Disable", self.disable),
+            ("Enable", self.enable),
+            ("Restore from stock", self.restore_stock),
+            ("Copy offset(s)", lambda: self._copy(context_offset_text(row))),
+            ("Note…", lambda: self._note(kind, row, iid)),
+        ]
+
+    def _context_menu(self, kind, event):
+        """Pop up the row menu; clicking an unselected row selects it first."""
+        tree = self.main_tree if kind == "main" else self.dense_tree
+        iid = tree.identify_row(event.y)
+        if not iid:
+            return
+        if iid not in tree.selection():
+            tree.selection_set(iid)
+        self.active = kind
+        row = self.rows[kind][int(iid)]
+        menu = tk.Menu(self.root, tearoff=0)
+        for label, cmd in self._context_entries(kind, row, iid):
+            menu.add_command(label=label, command=cmd)
+        menu.tk_popup(event.x_root, event.y_root)
+
+    def _copy(self, text):
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        self.status_var.set(f"copied {text}")
+
+    def _note(self, kind, row, iid):
+        """Ask for a note on this row's code; empty text removes it. Saved to
+        the sidecar immediately; the row refreshes to show the change."""
+        note = simpledialog.askstring(
+            "Note", f"Note for {row.code} (empty to remove):",
+            initialvalue=self.notes.get(row.code, ""))
+        if note is None:  # dialog cancelled: leave the note alone
+            return
+        if note.strip():
+            self.notes[row.code] = note
+        else:
+            self.notes.pop(row.code, None)
+        save_notes(notes_path(self.in_path), self.notes)
+        self._refresh([(kind, row, iid)])
+        self.status_var.set(f"note for {row.code}: "
+                            + (self.notes.get(row.code, "(removed)")))
+
+    def _focus_search(self):
+        self.search.focus_set()
+
+    # -- save -------------------------------------------------------------
+
+    def save(self):
+        if not self.work:
+            self.status_var.set("open a file first")
+            return
+        stem = os.path.splitext(os.path.basename(self.in_path))[0]
+        out = filedialog.asksaveasfilename(
+            title="Save edited dump as…", defaultextension=".bin",
+            initialfile=f"{stem}Ed.bin", filetypes=[("Binary", "*.bin")])
+        if out:
+            self._save(out)
+
+    def _save(self, out):
+        # Invariant: never write to the input file or stock.bin (save_guard)
+        # nor to the reference bins (REF_BINS) — they are baselines.
+        if not save_guard(self.in_path, out):
+            messagebox.showerror("Save refused",
+                                 "Save target is the input file or stock.bin — "
+                                 "choose a NEW file.")
+            return
+        protected = {os.path.realpath(os.path.join(HERE, r)) for r in REF_BINS}
+        if os.path.realpath(out) in protected:
+            messagebox.showerror("Save refused",
+                                 "Reference bins are baselines — never a save target.")
+            return
+        # Invariant: never write over any opened file. Every compare reference
+        # is one of them; this check lives here in the GUI layer so CORE's
+        # save_guard signature stays unchanged (its tests bind it).
+        for ref_path, _ in self.cmp_refs:
+            if os.path.realpath(out) == os.path.realpath(ref_path):
+                messagebox.showerror(
+                    "Save refused",
+                    "Compare reference is an opened baseline — never a "
+                    "save target; choose a NEW file.")
+                return
+        with open(out, "wb") as f:
+            f.write(self.work)
+        # AGENTS.md hard rule: flag that checksums are NOT recomputed whenever
+        # output is meant to be flashed (EDC16 checksum regions: decomp/CKSUM*).
+        self.status_var.set(
+            f"saved {out}  md5 {hashlib.md5(bytes(self.work)).hexdigest()}  — "
+            "checksums NOT recomputed: recompute before flashing (decomp/CKSUM*)")
+
+    # -- compare ----------------------------------------------------------
+
+    def pick_compare(self):
+        path = filedialog.askopenfilename(
+            title="Compare with…",
+            filetypes=[("Binary", "*.bin"), ("All files", "*")])
+        if path:
+            self._set_compare(path)
+
+    def _set_compare(self, path):
+        with open(path, "rb") as f:
+            data = f.read()  # read-only
+        if len(data) < STAT_HI:  # same gate as open: refuse before touching state
+            messagebox.showerror(
+                "Bad compare file",
+                f"{os.path.basename(path)} is smaller than the DTC regions "
+                f"({len(data)} < {STAT_HI} bytes) — cannot compare.")
+            return
+        if any(os.path.realpath(p) == os.path.realpath(path)
+               for p, _ in self.cmp_refs):
+            self.status_var.set(f"{os.path.basename(path)} already added as a reference")
+            return
+        self.cmp_refs.append((path, data))
+        self.cmp_var.set(f"{len(self.cmp_refs)} reference(s)")
+        self.status_var.set(f"compare reference added: {os.path.basename(path)}")
+
+    def run_compare(self):
+        if self.data is None or not self.cmp_refs:
+            self.status_var.set("open a file AND pick a compare file first")
+            return
+        self._forget_sections()
+        names = load_names()
+        self.cmp_rows = []
+        for path, ref_data in self.cmp_refs:
+            diffs = compare_bins(self.data, ref_data)
+            tree = self._make_table(
+                self.root, f"vs {os.path.basename(path)} — {len(diffs)} diff(s)",
+                ("kind", "offset", "old", "new", "name"),
+                (100, 84, 64, 64, 320), wire=False)
+            frame = tree.master
+            rows = []
+            ref = os.path.basename(path)
+            for d in diffs:
+                kind = classify_diff(d)
+                fmt = "04X" if d.kind == "code" else "02X"
+                row = (ref, kind, f"0x{d.off:05X}", f"0x{d.old:{fmt}}",
+                       f"0x{d.new:{fmt}}", self._diff_name(d, names, ref_data))
+                rows.append(row)
+                self.cmp_rows.append(row)
+                tree.insert("", "end", values=row[1:])
+            # per-section Remove: drop this reference and re-run the compare
+            ttk.Button(frame, text="Remove", width=8,
+                       command=lambda p=path: self._remove_ref(p)).pack(
+                           side="right", padx=2)
+            frame.pack(side="top", fill="both", before=self.bottom)
+            self.cmp_sections.append({"path": path, "frame": frame,
+                                      "tree": tree, "rows": rows})
+        self.status_var.set(
+            f"compare vs {len(self.cmp_refs)} reference(s): "
+            f"{len(self.cmp_rows)} diff(s) total")
+
+    def _remove_ref(self, path):
+        """Drop one compare reference (section Remove button) and re-run."""
+        self.cmp_refs = [(p, d) for p, d in self.cmp_refs if p != path]
+        self.cmp_var.set(f"{len(self.cmp_refs)} reference(s)"
+                         if self.cmp_refs else "")
+        if self.cmp_refs and self.data is not None:
+            self.run_compare()
+        else:
+            self._forget_sections()
+            self.cmp_rows = []
+            self.status_var.set("all compare references removed")
+
+    def _diff_name(self, d, names, ref_data):
+        """Status diffs are named by the core from the group's first slot,
+        which may be unnamed; prefer a named sibling of the group (review
+        note). Blank honestly when the whole group is unnamed."""
+        if d.name:
+            return d.name
+        if d.kind != "status":
+            return ""
+        base = CODE_LO + (d.off - STAT_LO) * 8
+        for src in (self.data, ref_data):
+            for k in range(4):
+                n = names.get(f"{u16(src, base + 2 * k):04X}", "")
+                if n:
+                    return n
+        return ""
+
+    def _toggle_status_view(self):
+        """Show/hide a read-only view of all 282 dense status bytes with
+        their group codes (button: Status view)."""
+        if self.data is None:
+            self.status_var.set("open a file first")
+            return
+        if getattr(self, "status_visible", False):
+            self.status_frame.pack_forget()
+            self.status_visible = False
+            return
+        if not hasattr(self, "status_tree"):
+            self.status_tree = self._make_table(
+                self.root, "Dense status (read-only)",
+                ("offset", "value", "group codes"), (90, 70, 300), wire=False)
+            self.status_frame = self.status_tree.master
+            self.status_frame.pack_forget()
+        tree = self.status_tree
+        tree.delete(*tree.get_children())
+        for off, val, codes in status_view_rows(self.data):
+            tree.insert("", "end", values=(
+                f"0x{off:05X}", f"0x{val:02X}",
+                " ".join(f"{c:04X}" for c in codes)))
+        self.status_frame.pack(side="top", fill="both", before=self.bottom)
+        self.status_visible = True
+
+    def _forget_sections(self):
+        for sec in self.cmp_sections:
+            sec["frame"].pack_forget()
+        self.cmp_sections = []
+
+    def _reset_compare(self):
+        self.cmp_refs = []
+        self.cmp_rows = []
+        self.cmp_var.set("")
+        self._forget_sections()
+
+    def _export_compare(self):
+        """Write the displayed compare table to a CSV chosen by the user."""
+        if not self.cmp_rows:
+            self.status_var.set("no compare results to export")
+            return
+        stem = os.path.splitext(os.path.basename(self.in_path))[0]
+        out = filedialog.asksaveasfilename(
+            title="Export compare results…", defaultextension=".csv",
+            initialfile=f"{stem}-compare.csv", filetypes=[("CSV", "*.csv")])
+        if out:
+            with open(out, "w", newline="") as f:
+                f.write(format_table_csv(
+                    ("reference", "kind", "offset", "old", "new", "name"),
+                    self.cmp_rows))
+            self.status_var.set(f"exported {len(self.cmp_rows)} row(s) to {out}")
+
+
+def main():
+    root = tk.Tk()
+    App(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

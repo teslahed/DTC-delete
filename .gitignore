@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# large reference-bin collection — stays local only
+remaps/
+# 16 MB unpacked sved raw — local artifact, not repo content
+bin/svedit_unpacked_raw.bin

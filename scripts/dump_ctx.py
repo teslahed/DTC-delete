@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+BASE = "/home/christopher/Documents/Mini R56/remaps/DPF OFF EGR OFF STAGE 1 -Rework low fuel nohardcut.bin"
+d = open(BASE, "rb").read()
+SEL = set([0xce01a,0xce01c,0xce01e,0xce020,0xce022,0xce024,0xce026,0xce028,
+ 0xce1b2,0xce1b4,0xce1b6,0xce1b8,0xce23a,0xce23c,0xce23e,0xce240,
+ 0xce24a,0xce24c,0xce24e,0xce250,0xce252,0xce254,0xce256,0xce258,
+ 0xce5d2,0xce5d4,0xce5d6,0xce5d8,0xce66a,0xce66c,0xce66e,0xce670,
+ 0xce6e2,0xce6e4,0xce6e6,0xce6e8,0xce6ea,0xce6ec,0xce6ee,0xce6f0])
+
+def show(center, span=12):
+    start = center - span
+    print(f"--- around {center:#x} ---")
+    for o in range(start, center+span, 2):
+        w = (d[o] << 8) | d[o+1]
+        mark = " <== SEL" if o in SEL else ""
+        print(f"  {o:07x}: {w:04x}{mark}")
+
+for c in (0xce01a, 0xce1b2, 0xce23a, 0xce5d2, 0xce66a, 0xce6e2):
+    show(c, 10)
+
+print("\n=== status array bytes 0xce742..0xce860 ===")
+for o in range(0xce742, 0xce860, 1):
+    v = d[o]
+    if v != 0:
+        print(f"  {o:07x}: {v:02x}")

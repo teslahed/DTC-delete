@@ -1,0 +1,969 @@
+DENSE CLUSTER DTC LIST (934 chassis C-codes, stock.bin)
+============================================================
+
+Type = fault class of the code's 4-code status group:
+  signal     = consecutive quad {x,x+1,x+2,x+3}   (implausibility / range)
+  electrical = quad {x,x+5,x+A,x+B}                (electrical fault)
+Counts: 738 signal, 196 electrical, 934 total
+
+--- 0x40xx  (108 codes) ---
+fault path 1 for air conditioning pressure (nv)  0xCDE82  40B0  signal
+fault path 1 for air conditioning pressure (nv)  0xCDE84  40B1  signal
+fault path 1 for air conditioning pressure (nv)  0xCDE86  40B2  signal
+fault path 1 for air conditioning pressure (nv)  0xCDE88  40B3  signal
+fault path 2 for air conditioning pressure (nv)  0xCDE92  40C0  signal
+fault path 2 for air conditioning pressure (nv)  0xCDE94  40C1  signal
+0xCDE96  40C2  signal
+0xCDE98  40C3  signal
+air conditioning pressure sensor, signal  0xCDE9A  40D0  signal
+air conditioning pressure sensor, signal  0xCDE9C  40D1  signal
+0xCDE9E  40D2  signal
+0xCDEA0  40D3  signal
+ambient pressure sensor (built into control unit), signal  0xCDF7A  4060  signal
+ambient pressure sensor (built into control unit), signal  0xCDF7C  4061  signal
+ambient pressure sensor (built into control unit), signal  0xCDF7E  4062  signal
+ambient pressure sensor (built into control unit), signal  0xCDF80  4063  signal
+0xCDFBA  4090  signal
+0xCDFBC  4091  signal
+0xCDFBE  4092  signal
+info - safety case  0xCDFC0  4093  signal
+alternator  0xCE032  40E0  signal
+0xCE034  40E1  signal
+0xCE036  40E2  signal
+0xCE038  40E3  signal
+alternator load signal  0xCE042  40A0  signal
+alternator load signal  0xCE044  40A1  signal
+0xCE046  40A2  signal
+0xCE048  40A3  signal
+0xCE082  4080  signal
+0xCE084  4081  signal
+brake light / brake test switch, signals  0xCE086  4082  signal
+brake light / brake test switch, signals  0xCE088  4083  signal
+intercooler bypass position, short-term drift  0xCE0C2  4004  electrical
+0xCE0C4  4009  electrical
+0xCE0C6  400E  electrical
+0xCE0C8  400F  electrical
+intercooler bypass position control  0xCE0CA  4014  electrical
+intercooler bypass position control  0xCE0CC  4019  electrical
+0xCE0CE  401E  electrical
+0xCE0D0  401F  electrical
+intercooler bypass valve, plausibility  0xCE0DA  4024  electrical
+0xCE0DC  4029  electrical
+0xCE0DE  402E  electrical
+0xCE0E0  402F  electrical
+fuel level  0xCE18A  4034  electrical
+0xCE18C  4039  electrical
+0xCE18E  403E  electrical
+0xCE190  403F  electrical
+0xCE19A  4070  signal
+0xCE19C  4071  signal
+clutch switch, signal  0xCE19E  4072  signal
+clutch switch, signal  0xCE1A0  4073  signal
+0xCE1F2  4044  electrical
+injector quantity adjustment  0xCE1F4  4049  electrical
+0xCE1F6  404E  electrical
+injector quantity adjustment  0xCE1F8  404F  electrical
+EGR actuator output stage  0xCE20A  4054  electrical
+EGR actuator output stage  0xCE20C  4059  electrical
+EGR actuator output stage  0xCE20E  405E  electrical
+EGR actuator output stage  0xCE210  405F  electrical
+EGR actuator output 1 (DC+), control circuit  0xCE212  4064  electrical
+EGR actuator output 1 (DC+), control circuit  0xCE214  4069  electrical
+EGR actuator output 1 (DC+), control circuit  0xCE216  406E  electrical
+0xCE218  406F  electrical
+EGR actuator output 2 (DC-), control circuit  0xCE21A  4074  electrical
+EGR actuator output 2 (DC-), control circuit  0xCE21C  4079  electrical
+EGR actuator output 2 (DC-), control circuit  0xCE21E  407E  electrical
+0xCE220  407F  electrical
+EGR actuator position sensor, signal  0xCE22A  4084  electrical
+EGR actuator position sensor, signal  0xCE22C  4089  electrical
+0xCE22E  408E  electrical
+0xCE230  408F  electrical
+0xCE232  4094  electrical
+0xCE234  4099  electrical
+0xCE236  409E  electrical
+EGR actuator position sensor, plausibility  0xCE238  409F  electrical
+EGR actuator position, long-term drift  0xCE23A  40A4  electrical
+0xCE23C  40A9  electrical
+0xCE23E  40AE  electrical
+0xCE240  40AF  electrical
+EGR actuator position, short-term drift  0xCE242  40B4  electrical
+0xCE244  40B9  electrical
+0xCE246  40BE  electrical
+0xCE248  40BF  electrical
+EGR actuator position control  0xCE24A  40D4  electrical
+0xCE24C  40D9  electrical
+0xCE24E  40DE  electrical
+0xCE250  40DF  electrical
+0xCE252  40E4  electrical
+EGR actuator position control  0xCE254  40E9  electrical
+0xCE256  40EE  electrical
+0xCE258  40EF  electrical
+EGR valve, plausibility  0xCE25A  40C4  electrical
+0xCE25C  40C9  electrical
+0xCE25E  40CE  electrical
+0xCE260  40CF  electrical
+fuel temperature sensor, signal  0xCE292  4000  signal
+fuel temperature sensor, signal  0xCE294  4001  signal
+0xCE296  4002  signal
+0xCE298  4003  signal
+electric fan stage 1, control circuit  0xCE29A  40F4  electrical
+electric fan stage 1, control circuit  0xCE29C  40F9  electrical
+electric fan stage 1, control circuit  0xCE29E  40FE  electrical
+electric fan stage 1, control circuit  0xCE2A0  40FF  electrical
+exhaust temperature sensor before catalytic converter, signal  0xCE5CA  4030  signal
+exhaust temperature sensor before catalytic converter, signal  0xCE5CC  4031  signal
+exhaust temperature sensor before catalytic converter, signal  0xCE5CE  4032  signal
+0xCE5D0  4033  signal
+
+--- 0x41xx  (104 codes) ---
+0xCDEA2  4110  signal
+0xCDEA4  4111  signal
+fault path of air conditioning power stage (nv)  0xCDEA6  4112  signal
+fault path of air conditioning power stage (nv)  0xCDEA8  4113  signal
+boost pressure actuator, control circuit  0xCE062  4180  signal
+0xCE064  4181  signal
+0xCE066  4182  signal
+Diesel particulate filter, plausibility  0xCE068  4183  signal
+0xCE06A  4190  signal
+boost pressure actuator, control circuit  0xCE06C  4191  signal
+0xCE06E  4192  signal
+0xCE070  4193  signal
+0xCE072  41A0  signal
+0xCE074  41A1  signal
+boost pressure actuator, control circuit  0xCE076  41A2  signal
+boost pressure actuator, control circuit  0xCE078  41A3  signal
+Layer_NGLERN  0xCE0FA  4164  electrical
+Layer_NGLERN  0xCE0FC  4169  electrical
+Layer_NGLERN  0xCE0FE  416E  electrical
+Layer_NGLERN  0xCE100  416F  electrical
+neutral gear sensor, signal  0xCE102  4134  electrical
+neutral gear sensor, signal  0xCE104  4139  electrical
+neutral gear sensor, signal  0xCE106  413E  electrical
+neutral gear sensor, signal  0xCE108  413F  electrical
+electric fan stage 2, control circuit  0xCE2A2  4104  electrical
+electric fan stage 2, control circuit  0xCE2A4  4109  electrical
+electric fan stage 2, control circuit  0xCE2A6  410E  electrical
+electric fan stage 2, control circuit  0xCE2A8  410F  electrical
+0xCE2AA  4114  electrical
+0xCE2AC  4119  electrical
+0xCE2AE  411E  electrical
+refuelling detection, plausibility  0xCE2B0  411F  electrical
+0xCE2BA  41A5  signal
+message (CBS_RESET, 0x580)  0xCE2BC  41A6  signal
+message (CBS_RESET, 0x580)  0xCE2BE  41A7  signal
+message (CBS_RESET, 0x580)  0xCE2C0  41A8  signal
+0xCE352  4124  electrical
+0xCE354  4129  electrical
+message (STAT_ZV_KLAPPEN, 0x2FC)  0xCE356  412E  electrical
+message (STAT_ZV_KLAPPEN, 0x2FC)  0xCE358  412F  electrical
+glow system  0xCE3E2  4144  electrical
+0xCE3E4  4149  electrical
+0xCE3E6  414E  electrical
+0xCE3E8  414F  electrical
+0xCE3EA  4154  electrical
+glow system  0xCE3EC  4159  electrical
+0xCE3EE  415E  electrical
+0xCE3F0  415F  electrical
+DDE main relay  0xCE53A  4120  signal
+DDE main relay  0xCE53C  4121  signal
+0xCE53E  4122  signal
+0xCE540  4123  signal
+exhaust temperature sensor before particulate filter, signal  0xCE5EA  4194  electrical
+exhaust temperature sensor before particulate filter, signal  0xCE5EC  4199  electrical
+exhaust temperature sensor before particulate filter, signal  0xCE5EE  419E  electrical
+exhaust temperature sensor before particulate filter, signal  0xCE5F0  419F  electrical
+particulate filter differential pressure sensor, signal  0xCE5F2  4174  electrical
+particulate filter differential pressure sensor, signal  0xCE5F4  4179  electrical
+0xCE5F6  417E  electrical
+particulate filter differential pressure sensor, signal  0xCE5F8  417F  electrical
+particulate filter differential pressure sensor, plausibility  0xCE5FA  4184  electrical
+0xCE5FC  4189  electrical
+0xCE5FE  418E  electrical
+0xCE600  418F  electrical
+particulate filter system  0xCE602  41A4  electrical
+0xCE604  41A9  electrical
+0xCE606  41AE  electrical
+0xCE608  41AF  electrical
+particulate filter system  0xCE60A  41B4  electrical
+0xCE60C  41B9  electrical
+0xCE60E  41BE  electrical
+0xCE610  41BF  electrical
+particulate filter system  0xCE612  41C4  electrical
+0xCE614  41C9  electrical
+0xCE616  41CE  electrical
+0xCE618  41CF  electrical
+particulate filter system  0xCE61A  41D4  electrical
+0xCE61C  41D9  electrical
+0xCE61E  41DE  electrical
+0xCE620  41DF  electrical
+low pressure pump relay, control circuit  0xCE622  4160  signal
+low pressure pump relay, control circuit  0xCE624  4161  signal
+low pressure pump relay, control circuit  0xCE626  4162  signal
+low pressure pump relay, control circuit  0xCE628  4163  signal
+0xCE672  41E4  electrical
+rail pressure plausibility, quantity controlled (fuel empty strategy)  0xCE674  41E9  electrical
+rail pressure plausibility, quantity controlled (fuel empty strategy)  0xCE676  41EE  electrical
+rail pressure plausibility, quantity controlled (fuel empty strategy)  0xCE678  41EF  electrical
+rail pressure plausibility, quantity controlled (fuel empty strategy)  0xCE67A  41F4  electrical
+SCR system: System error and poor urea/water mixture quality detected  0xCE67C  41F9  electrical
+0xCE67E  41FE  electrical
+0xCE680  41FF  electrical
+0xCE6A2  41EA  signal
+0xCE6A4  41EB  signal
+0xCE6A6  41EC  signal
+cyclic authentication  0xCE6A8  41ED  signal
+NOx sensor after DeNOx catalytic converter, plausibility  0xCE6AA  41FA  signal
+NOx sensor before DeNOx catalytic converter, plausibility  0xCE6AC  41FB  signal
+0xCE6AE  41FC  signal
+cyclic authentication  0xCE6B0  41FD  signal
+fault path for gearbox temperature  0xCE6CA  41B5  signal
+0xCE6CC  41B6  signal
+0xCE6CE  41B7  signal
+0xCE6D0  41B8  signal
+
+--- 0x42xx  (40 codes) ---
+intake air temperature sensor, signal  0xCDEF2  4254  electrical
+intake air temperature sensor, signal  0xCDEF4  4259  electrical
+NOx sensor after DeNOx catalytic converter, signal NOx, binary lambda, linear lambda or heating  0xCDEF6  425E  electrical
+NOx sensor after DeNOx catalytic converter, signal NOx, binary lambda, linear lambda or heating  0xCDEF8  425F  electrical
+0xCDF72  425A  signal
+0xCDF74  425B  signal
+0xCDF76  425C  signal
+accelerator pedal module potentiometer, plausibility  0xCDF78  425D  signal
+MSA starter-generator, control circuit  0xCE112  4214  electrical
+MSA starter-generator, control circuit  0xCE114  4219  electrical
+MSA starter-generator, control circuit  0xCE116  421E  electrical
+MSA starter-generator, control circuit  0xCE118  421F  electrical
+speed monitoring  0xCE282  42B5  signal
+Exhaust temperature sensor upstream of diesel particulate filter, signal  0xCE284  42B6  signal
+Exhaust temperature sensor upstream of diesel particulate filter, signal  0xCE286  42B7  signal
+Exhaust temperature sensor upstream of diesel particulate filter, plausibility  0xCE288  42B8  signal
+glow relay  0xCE3D2  42A0  signal
+glow relay  0xCE3D4  42A1  signal
+glow relay  0xCE3D6  42A2  signal
+glow relay  0xCE3D8  42A3  signal
+NOx sensor after DeNOx catalytic converter, plausibility  0xCE402  4290  signal
+NOx sensor before DeNOx catalytic converter, plausibility  0xCE404  4291  signal
+Relay for coolant pump, charge air cooler, activation  0xCE406  4292  signal
+control unit internal 16  0xCE408  4293  signal
+power stage fault status for MIL (nv)  0xCE532  42D0  signal
+power stage fault status for MIL (nv)  0xCE534  42D1  signal
+power stage fault status for MIL (nv)  0xCE536  42D2  signal
+power stage fault status for MIL (nv)  0xCE538  42D3  signal
+oil pressure warning lamp, control circuit  0xCE5B2  42C0  signal
+oil pressure warning lamp, control circuit  0xCE5B4  42C1  signal
+oil pressure warning lamp, control circuit  0xCE5B6  42C2  signal
+oil pressure warning lamp, control circuit  0xCE5B8  42C3  signal
+starter lock relay, control circuit  0xCE6B2  4204  electrical
+starter lock relay, control circuit  0xCE6B4  4209  electrical
+starter lock relay, control circuit  0xCE6B6  420E  electrical
+starter lock relay, control circuit  0xCE6B8  420F  electrical
+swirl flap actuator  0xCE722  4244  electrical
+swirl flap actuator  0xCE724  4249  electrical
+swirl flap actuator  0xCE726  424E  electrical
+swirl flap actuator  0xCE728  424F  electrical
+
+--- 0x43xx  (80 codes) ---
+electric auxiliary heater, control circuit  0xCDF3A  43F0  signal
+electric auxiliary heater, control circuit  0xCDF3C  43F1  signal
+electric auxiliary heater, control circuit  0xCDF3E  43F2  signal
+electric auxiliary heater, control circuit  0xCDF40  43F3  signal
+Additional EGR cooler bypass flap, activation  0xCE11A  4394  electrical
+Crankshaft sensor, signal  0xCE11C  4399  electrical
+0xCE11E  439E  electrical
+neutral gear sensor, plausibility  0xCE120  439F  electrical
+0xCE122  43D4  electrical
+0xCE124  43D9  electrical
+0xCE126  43DE  electrical
+DDE: Brake-vacuum sensor, plausibility  0xCE128  43DF  electrical
+No message (OBD diagnosis, SCR, 0x3EE), receiver DDE, transmitter SCR  0xCE1A2  4354  electrical
+Fuel injection rate monitoring (FMO), function  0xCE1A4  4359  electrical
+Charging pressure sensor after low-pressure compressor, signal  0xCE1A6  435E  electrical
+gearbox converter speed, plausibility  0xCE1A8  435F  electrical
+Zero-quantity adaptation, function  0xCE1C2  437A  signal
+Exhaust-gas temperature sensor downstream of additional EGR cooler, signal  0xCE1C4  437B  signal
+Exhaust-gas temperature sensor downstream of additional EGR cooler, signal  0xCE1C6  437C  signal
+torque monitoring DCC  0xCE1C8  437D  signal
+Charging pressure sensor after low-pressure compressor, area  0xCE222  4364  electrical
+NOx sensor before DeNOx catalytic converter, NOx plausibility  0xCE224  4369  electrical
+EGR actuator, control circuit  0xCE226  436E  electrical
+Reducing agent active tank temperature sensor, plausibility  0xCE228  436F  electrical
+DDE control unit internal  0xCE2CA  4304  electrical
+DDE control unit internal  0xCE2CC  4309  electrical
+message (FAHRZEUGTYP, 0x388)  0xCE2CE  430E  electrical
+message (FAHRZEUGTYP, 0x388)  0xCE2D0  430F  electrical
+message (STAT_GANG_RUECKWAERTS, 0x3B0)  0xCE2E2  4374  electrical
+message (STAT_GANG_RUECKWAERTS, 0x3B0)  0xCE2E4  4379  electrical
+message (STAT_GANG_RUECKWAERTS, 0x3B0)  0xCE2E6  437E  electrical
+message (STAT_GANG_RUECKWAERTS, 0x3B0)  0xCE2E8  437F  electrical
+Coolant temperature sensor upstream of EGR cooler, signal  0xCE3C2  4384  electrical
+Auxiliary water pump for low temperature EGR, activation  0xCE3C4  4389  electrical
+Additional EGR cooler bypass flap, activation  0xCE3C6  438E  electrical
+neutral gear sensor, plausibility  0xCE3C8  438F  electrical
+charge air temperature sensor, signal  0xCE432  4390  signal
+charge air temperature sensor, signal  0xCE434  4391  signal
+charge air temperature sensor, signal  0xCE436  4392  signal
+Additional EGR cooler bypass flap, activation  0xCE438  4393  signal
+additive pump  0xCE502  43A4  electrical
+0xCE504  43A9  electrical
+0xCE506  43AE  electrical
+0xCE508  43AF  electrical
+additive pump  0xCE50A  43B4  electrical
+additive pump  0xCE50C  43B9  electrical
+additive pump  0xCE50E  43BE  electrical
+0xCE510  43BF  electrical
+additive pump  0xCE512  43C4  electrical
+additive pump  0xCE514  43C9  electrical
+additive pump  0xCE516  43CE  electrical
+0xCE518  43CF  electrical
+Delivery control valve, activation  0xCE562  4300  signal
+Exhaust gas recirculation control, function  0xCE564  4301  signal
+quantity control valve, control circuit  0xCE566  4302  signal
+quantity control valve, control circuit  0xCE568  4303  signal
+quantity control valve, control circuit  0xCE56A  4310  signal
+Fuel injection rate, plausibility  0xCE56C  4311  signal
+Fuel injection rate, plausibility  0xCE56E  4312  signal
+Exhaust gas recirculation-rate control, control deviation  0xCE570  4313  signal
+Delivery control valve, activation  0xCE572  4320  signal
+quantity control valve, control circuit  0xCE574  4321  signal
+NOx sensor before SCR catalytic converter, NOx plausibility  0xCE576  4322  signal
+NOx sensor before SCR catalytic converter, NOx plausibility  0xCE578  4323  signal
+power stage fault status for system lamp (nv)  0xCE6BA  43B0  signal
+power stage fault status for system lamp (nv)  0xCE6BC  43B1  signal
+power stage fault status for system lamp (nv)  0xCE6BE  43B2  signal
+power stage fault status for system lamp (nv)  0xCE6C0  43B3  signal
+throttle actuator, control circuit  0xCE6DA  43C0  signal
+0xCE6DC  43C1  signal
+0xCE6DE  43C2  signal
+0xCE6E0  43C3  signal
+0xCE6E2  43D0  signal
+throttle actuator, control circuit  0xCE6E4  43D1  signal
+0xCE6E6  43D2  signal
+0xCE6E8  43D3  signal
+0xCE6EA  43E0  signal
+0xCE6EC  43E1  signal
+throttle actuator, control circuit  0xCE6EE  43E2  signal
+throttle actuator, control circuit  0xCE6F0  43E3  signal
+
+--- 0x44xx  (100 codes) ---
+0xCE12A  4404  electrical
+Shut-off valve for coolant expansion tank, activation  0xCE12C  4409  electrical
+clutch switch, plausibility  0xCE12E  440E  electrical
+clutch switch, plausibility  0xCE130  440F  electrical
+0xCE2F2  4455  signal
+0xCE2F4  4456  signal
+message (LENKRADWINKEL, 0xC4)  0xCE2F6  4457  signal
+message (LENKRADWINKEL, 0xC4)  0xCE2F8  4458  signal
+0xCE35A  4494  electrical
+Transmission fluid cooler lines, automatic transmission  0xCE35C  4499  electrical
+message (status_terminal request, 0x365)  0xCE35E  449E  electrical
+message (status_terminal request, 0x365)  0xCE360  449F  electrical
+message (ST_DVRG driver recognition, 0x2F1)  0xCE362  44A4  electrical
+message (ST_DVRG driver recognition, 0x2F1)  0xCE364  44A9  electrical
+message (ST_DVRG driver recognition, 0x2F1)  0xCE366  44AE  electrical
+message (ST_DVRG driver recognition, 0x2F1)  0xCE368  44AF  electrical
+0xCE40A  4400  signal
+0xCE40C  4401  signal
+0xCE40E  4402  signal
+control unit internal 17  0xCE410  4403  signal
+0xCE412  4470  signal
+0xCE414  4471  signal
+0xCE416  4472  signal
+control unit internal 18  0xCE418  4473  signal
+control unit internal 19  0xCE41A  4480  signal
+Reducing agent changeover valve, activation  0xCE41C  4481  signal
+Reducing agent active tank, feed cup, heating activation  0xCE41E  4482  signal
+Rail pressure sensor, deviation test  0xCE420  4483  signal
+Engine guard, safety concept  0xCE422  4490  signal
+control unit internal 20  0xCE424  4491  signal
+Automatic engine start-stop function, starter motor: Approved maximum number of starts has been reached (MSA starts under risk of moving into the running engine)  0xCE426  4492  signal
+Automatic engine start-stop function, starter motor: approved maximum number of all engine starts reached  0xCE428  4493  signal
+number of requested injections limited  0xCE452  44C0  signal
+number of requested injections limited  0xCE454  44C1  signal
+number of requested injections limited  0xCE456  44C2  signal
+Number of desired injections limited  0xCE458  44C3  signal
+injector bank 1, control circuit  0xCE45A  44A0  signal
+injector bank 1, control circuit  0xCE45C  44A1  signal
+injector bank 1, control circuit  0xCE45E  44A2  signal
+injector bank 1, control circuit  0xCE460  44A3  signal
+injector bank 1, control circuit  0xCE462  44AA  signal
+injector bank 1, control circuit  0xCE464  44AB  signal
+injector bank 1, control circuit  0xCE466  44AC  signal
+injector bank 1, control circuit  0xCE468  44AD  signal
+injector bank 2, control circuit  0xCE46A  44B0  signal
+injector bank 2, control circuit  0xCE46C  44B1  signal
+injector bank 2, control circuit  0xCE46E  44B2  signal
+injector bank 2, control circuit  0xCE470  44B3  signal
+injector bank 2, control circuit  0xCE472  44BA  signal
+injector bank 2, control circuit  0xCE474  44BB  signal
+injector bank 2, control circuit  0xCE476  44BC  signal
+injector bank 2, control circuit  0xCE478  44BD  signal
+injector cylinder 4, control circuit  0xCE48A  4440  signal
+injector cylinder 4, control circuit  0xCE48C  4441  signal
+injector cylinder 4, control circuit  0xCE48E  4442  signal
+injector cylinder 4, control circuit  0xCE490  4443  signal
+injector cylinder 4, control circuit  0xCE492  444A  signal
+injector cylinder 4, control circuit  0xCE494  444B  signal
+injector cylinder 4, control circuit  0xCE496  444C  signal
+injector cylinder 4, control circuit  0xCE498  444D  signal
+injector cylinder 3, control circuit  0xCE49A  4430  signal
+injector cylinder 3, control circuit  0xCE49C  4431  signal
+injector cylinder 3, control circuit  0xCE49E  4432  signal
+injector cylinder 3, control circuit  0xCE4A0  4433  signal
+injector cylinder 3, control circuit  0xCE4A2  443A  signal
+injector cylinder 3, control circuit  0xCE4A4  443B  signal
+injector cylinder 3, control circuit  0xCE4A6  443C  signal
+injector cylinder 3, control circuit  0xCE4A8  443D  signal
+injector cylinder 2, control circuit  0xCE4B2  4420  signal
+injector cylinder 2, control circuit  0xCE4B4  4421  signal
+injector cylinder 2, control circuit  0xCE4B6  4422  signal
+injector cylinder 2, control circuit  0xCE4B8  4423  signal
+injector cylinder 2, control circuit  0xCE4BA  442A  signal
+injector cylinder 2, control circuit  0xCE4BC  442B  signal
+injector cylinder 2, control circuit  0xCE4BE  442C  signal
+injector cylinder 2, control circuit  0xCE4C0  442D  signal
+injector cylinder 1, control circuit  0xCE4C2  4410  signal
+injector cylinder 1, control circuit  0xCE4C4  4411  signal
+injector cylinder 1, control circuit  0xCE4C6  4412  signal
+injector cylinder 1, control circuit  0xCE4C8  4413  signal
+injector cylinder 1, control circuit  0xCE4CA  441A  signal
+injector cylinder 1, control circuit  0xCE4CC  441B  signal
+injector cylinder 1, control circuit  0xCE4CE  441C  signal
+injector cylinder 1, control circuit  0xCE4D0  441D  signal
+injector cylinder 5, control circuit  0xCE4D2  4450  signal
+injector cylinder 5, control circuit  0xCE4D4  4451  signal
+injector cylinder 5, control circuit  0xCE4D6  4452  signal
+injector cylinder 5, control circuit  0xCE4D8  4453  signal
+injector cylinder 5, control circuit  0xCE4DA  445A  signal
+injector cylinder 5, control circuit  0xCE4DC  445B  signal
+injector cylinder 5, control circuit  0xCE4DE  445C  signal
+injector cylinder 5, control circuit  0xCE4E0  445D  signal
+injector cylinder 6, control circuit  0xCE4E2  4460  signal
+injector cylinder 6, control circuit  0xCE4E4  4461  signal
+injector cylinder 6, control circuit  0xCE4E6  4462  signal
+injector cylinder 6, control circuit  0xCE4E8  4463  signal
+injector cylinder 6, control circuit  0xCE4EA  446A  signal
+injector cylinder 6, control circuit  0xCE4EC  446B  signal
+injector cylinder 6, control circuit  0xCE4EE  446C  signal
+injector cylinder 6, control circuit  0xCE4F0  446D  signal
+
+--- 0x45xx  (70 codes) ---
+EGR control, control deviation  0xCE01A  4507  signal
+0xCE01C  4506  signal
+No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS  0xCE01E  4505  signal
+Coolant pump charge air cooler, plausibility  0xCE020  4508  signal
+Rail pressure plausibility  0xCE022  4500  signal
+EGR control, control deviation  0xCE024  4501  signal
+Rail pressure plausibility  0xCE026  4502  signal
+No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS  0xCE028  4503  signal
+Smooth running controller, cylinder 6  0xCE30A  4595  signal
+Smooth running controller, cylinder 3  0xCE30C  4596  signal
+message (PRGG_CCTR, 0x331)  0xCE30E  4597  signal
+message (PRGG_CCTR, 0x331)  0xCE310  4598  signal
+LIN bus, communication  0xCE3B2  4565  signal
+No message (active cruise control, 0x193), receiver DDE, transmitter ACC  0xCE3B4  4566  signal
+message (CODIERUNG_PM, 0x395)  0xCE3B6  4567  signal
+message (CODIERUNG_PM, 0x395)  0xCE3B8  4568  signal
+0xCE3BA  4575  signal
+0xCE3BC  4576  signal
+message (CTR_CRASH_SWO_EKP, 0x135)  0xCE3BE  4577  signal
+message (CTR_CRASH_SWO_EKP, 0x135)  0xCE3C0  4578  signal
+0xCE542  45E0  signal
+NOx sensor before SCR catalytic converter, plausibility  0xCE544  45E1  signal
+NOx sensor after SCR catalytic converter, plausibility  0xCE546  45E2  signal
+master/slave monitoring  0xCE548  45E3  signal
+0xCE552  45F0  signal
+45F1: Reducing agent, output of feed module heater power too high  0xCE554  45F1  signal
+master/slave monitoring  0xCE556  45F2  signal
+master/slave monitoring  0xCE558  45F3  signal
+Private CAN bus (master)  0xCE5A4  454B  signal
+Private CAN bus (master)  0xCE5A6  454C  signal
+Private CAN bus (master)  0xCE5A8  454D  signal
+powertrain CAN bus  0xCE5AC  453B  signal
+powertrain CAN bus  0xCE5AE  453C  signal
+powertrain CAN bus  0xCE5B0  453D  signal
+info - particulate filter system  0xCE5D2  452A  signal
+0xCE5D4  452B  signal
+0xCE5D6  452C  signal
+0xCE5D8  452D  signal
+boost pressure control, control deviation  0xCE5DA  4530  signal
+Oil level sensor, plausibility  0xCE5DC  4531  signal
+Oil level sensor, plausibility  0xCE5DE  4532  signal
+Oil level sensor, plausibility  0xCE5E0  4533  signal
+Preheating control unit, diagnosis feedback  0xCE5E2  4520  signal
+boost pressure control, control deviation  0xCE5E4  4521  signal
+Preheating control unit, diagnosis feedback  0xCE5E6  4522  signal
+0xCE5E8  4523  signal
+rail pressure plausibility, quantity controlled  0xCE63A  4560  signal
+Supply voltage 4  0xCE63C  4561  signal
+Supply voltage 4  0xCE63E  4562  signal
+Rail-pressure plausibility delivery-controlled  0xCE640  4563  signal
+rail pressure plausibility, quantity controlled  0xCE642  4570  signal
+No message (active cruise control, 0x193), receiver DDE, transmitter ACC  0xCE644  4571  signal
+0xCE646  4572  signal
+0xCE648  4573  signal
+rail pressure plausibility, quantity controlled  0xCE64A  4580  signal
+4581CE Reducing-agent pressure line heating, activation  0xCE64C  4581  signal
+Reducing agent active tank heating activation  0xCE64E  4582  signal
+Message (CALId-CVN from NOx sensor after DeNOx cat, 0x35B, CAN sensor)  0xCE650  4583  signal
+rail pressure plausibility, quantity controlled  0xCE652  4590  signal
+Smooth running controller, function  0xCE654  4591  signal
+Smooth running controller, cylinder 4  0xCE656  4592  signal
+Smooth running controller, cylinder 2  0xCE658  4593  signal
+rail pressure plausibility, quantity controlled  0xCE65A  45A0  signal
+Preheating control unit, production mode active  0xCE65C  45A1  signal
+0xCE65E  45A2  signal
+Coolant temperature sensor after charge air intercooler, signal  0xCE660  45A3  signal
+rail pressure plausibility, quantity controlled (nv)  0xCE662  45C0  signal
+Post-injection, plausibility  0xCE664  45C1  signal
+NOx sensor after SCR catalytic converter, plausibility  0xCE666  45C2  signal
+NOx sensor before SCR catalytic converter, plausibility  0xCE668  45C3  signal
+
+--- 0x46xx  (64 codes) ---
+supply voltage  0xCDE8A  4660  signal
+supply voltage  0xCDE8C  4661  signal
+No message (transmission data, 0x10A), receiver DDE, transmitter EGS  0xCDE8E  4662  signal
+bypass flap for low pressure compressor, activation  0xCDE90  4663  signal
+Auxiliary coolant pump, diagnosis feedback  0xCE312  4635  signal
+Auxiliary coolant pump, diagnosis feedback  0xCE314  4636  signal
+message (ParkConsumer, 0x?)  0xCE316  4637  signal
+message (ParkConsumer, 0x?)  0xCE318  4638  signal
+glow indicator  0xCE3DA  46FA  signal
+glow indicator  0xCE3DC  46FB  signal
+glow indicator  0xCE3DE  46FC  signal
+glow indicator  0xCE3E0  46FD  signal
+control unit internal 3  0xCE3F2  46C0  signal
+control unit internal 3  0xCE3F4  46C1  signal
+DDE control unit internal  0xCE3F6  46C2  signal
+bypass flap, low pressure compressor, activation  0xCE3F8  46C3  signal
+control unit internal 4  0xCE3FA  46D0  signal
+control unit internal 4  0xCE3FC  46D1  signal
+control unit internal 4  0xCE3FE  46D2  signal
+control unit internal 4  0xCE400  46D3  signal
+control unit internal 1  0xCE47A  46A0  signal
+control unit internal 1  0xCE47C  46A1  signal
+control unit internal 1  0xCE47E  46A2  signal
+control unit internal 1  0xCE480  46A3  signal
+control unit internal 2  0xCE482  46B0  signal
+control unit internal 2  0xCE484  46B1  signal
+control unit internal 2  0xCE486  46B2  signal
+control unit internal 2  0xCE488  46B3  signal
+supply voltage 1  0xCE68A  4670  signal
+supply voltage 1  0xCE68C  4671  signal
+Charging pressure actuator VNT 2, status line  0xCE68E  4672  signal
+Charging pressure actuator VNT 2, status line  0xCE690  4673  signal
+supply voltage 2  0xCE692  4680  signal
+supply voltage 2  0xCE694  4681  signal
+Intelligent alternator control, no coding  0xCE696  4682  signal
+Intelligent battery sensor (IBS): Wake-up line, short to earth or B+  0xCE698  4683  signal
+supply voltage 3  0xCE69A  4690  signal
+supply voltage 3  0xCE69C  4691  signal
+Alternator  0xCE69E  4692  signal
+Alternator  0xCE6A0  4693  signal
+throttle position sensor, signal  0xCE6F2  468A  signal
+throttle position sensor, signal  0xCE6F4  468B  signal
+Alternator  0xCE6F6  468C  signal
+Alternator  0xCE6F8  468D  signal
+0xCE6FA  469A  signal
+0xCE6FC  469B  signal
+0xCE6FE  469C  signal
+throttle position, plausibility  0xCE700  469D  signal
+throttle position, long-term drift  0xCE702  46AA  signal
+0xCE704  46AB  signal
+0xCE706  46AC  signal
+0xCE708  46AD  signal
+throttle position, short-term drift  0xCE70A  46BA  signal
+bypass flap for low pressure compressor, activation  0xCE70C  46BB  signal
+Recirculated air flap for high pressure compressor 2, activation  0xCE70E  46BC  signal
+Recirculated air flap for high pressure compressor 2, activation  0xCE710  46BD  signal
+throttle position control  0xCE712  464A  signal
+throttle position control  0xCE714  464B  signal
+LIN, message; auxiliary coolant pump for charge air cooler: Missing  0xCE716  464C  signal
+LIN, message; auxiliary coolant pump for charge air cooler: Missing  0xCE718  464D  signal
+throttle actuator, plausibility  0xCE71A  465A  signal
+No message (transmission data, 0x10A), receiver DDE, transmitter EGS  0xCE71C  465B  signal
+No message (transmission data, 0x10A), receiver DDE, transmitter EGS  0xCE71E  465C  signal
+No message (transmission data, 0x10A), receiver DDE, transmitter EGS  0xCE720  465D  signal
+
+--- 0x47xx  (48 codes) ---
+control unit internal 15  0xCDEBA  4780  signal
+control unit internal 15  0xCDEBC  4781  signal
+control unit internal 15  0xCDEBE  4782  signal
+control unit internal 15  0xCDEC0  4783  signal
+dummy fault 1  0xCE1CA  4715  signal
+dummy fault 1  0xCE1CC  4716  signal
+dummy fault 1  0xCE1CE  4717  signal
+dummy fault 1  0xCE1D0  4718  signal
+engine oil, critical oil mass  0xCE262  471A  signal
+engine oil, critical oil mass  0xCE264  471B  signal
+BSD, message; intelligent battery sensor (IBS): Missing  0xCE266  471C  signal
+0xCE268  471D  signal
+0xCE26A  472A  signal
+engine oil, critical oil viscosity  0xCE26C  472B  signal
+Power management: Undervoltage  0xCE26E  472C  signal
+Power management: Overvoltage  0xCE270  472D  signal
+0xCE34A  47F5  signal
+0xCE34C  47F6  signal
+message (STAT_SITZBELEGUNG_GURT, 0x2FA)  0xCE34E  47F7  signal
+message (STAT_SITZBELEGUNG_GURT, 0x2FA)  0xCE350  47F8  signal
+0xCE55A  4790  signal
+0xCE55C  4791  signal
+master/slave monitoring  0xCE55E  4792  signal
+master/slave monitoring  0xCE560  4793  signal
+quantity control valve current control  0xCE57A  4730  signal
+quantity control valve current control  0xCE57C  4731  signal
+quantity control valve current control  0xCE57E  4732  signal
+Power management: Total discharge  0xCE580  4733  signal
+0xCE582  4700  signal
+0xCE584  4701  signal
+Intelligent battery sensor (IBS): Internal voltage measurement implausible  0xCE586  4702  signal
+control unit internal 7  0xCE588  4703  signal
+control unit internal 11  0xCE5BA  4740  signal
+Relay, pre-supply pump, activation  0xCE5BC  4741  signal
+Oxygen sensor, plausibility  0xCE5BE  4742  signal
+Oxygen sensor after catalytic converter, plausibility  0xCE5C0  4743  signal
+0xCE682  4710  signal
+control unit internal 8  0xCE684  4711  signal
+control unit internal 8  0xCE686  4712  signal
+control unit internal 8  0xCE688  4713  signal
+0xCE6D2  4770  signal
+0xCE6D4  4771  signal
+control unit internal 14  0xCE6D6  4772  signal
+control unit internal 14  0xCE6D8  4773  signal
+0xCE73A  4720  signal
+0xCE73C  4721  signal
+0xCE73E  4722  signal
+control unit internal 9  0xCE740  4723  signal
+
+--- 0x48xx  (48 codes) ---
+0xCDEAA  4800  signal
+0xCDEAC  4801  signal
+0xCDEAE  4802  signal
+torque monitoring ACC  0xCDEB0  4803  signal
+torque intervention ACC  0xCDEB2  4810  signal
+Charging pressure actuator, activation  0xCDEB4  4811  signal
+Charge pressure actuator, output 2 (DC-), activation  0xCDEB6  4812  signal
+Charge pressure actuator, output 1 (DC), activation  0xCDEB8  4813  signal
+intake air temperature sensor  0xCDED2  4830  signal
+intake air temperature sensor  0xCDED4  4831  signal
+intake air temperature sensor  0xCDED6  4832  signal
+0xCDED8  4833  signal
+accelerator pedal module potentiometer, signal  0xCDF6A  484A  signal
+NOx sensor before DeNOx cat', NOx plausibility  0xCDF6C  484B  signal
+NOx sensor before DeNOx cat', NOx plausibility  0xCDF6E  484C  signal
+swirl flap actuator  0xCDF70  484D  signal
+misfire detection cylinder 2  0xCE152  4890  signal
+0xCE154  4891  signal
+0xCE156  4892  signal
+0xCE158  4893  signal
+misfire detection cylinder 1  0xCE15A  4880  signal
+0xCE15C  4881  signal
+0xCE15E  4882  signal
+0xCE160  4883  signal
+misfire detection in several cylinders  0xCE172  4870  signal
+NOx sensor before DeNOx cat, plausibility  0xCE174  4871  signal
+NOx sensor after DeNOx cat', plausibility  0xCE176  4872  signal
+Exhaust gas recirculation cooling, plausibility  0xCE178  4873  signal
+Electric fan 2, actuation  0xCE1B2  4860  signal
+Electric fan 2, actuation  0xCE1B4  4861  signal
+Air system, air to EGR mass flow, plausibility  0xCE1B6  4862  signal
+cruise control  0xCE1B8  4863  signal
+message (VEH_MOD, 0x315)  0xCE39A  48A5  signal
+message (VEH_MOD, 0x315)  0xCE39C  48A6  signal
+message (VEH_MOD, 0x315)  0xCE39E  48A7  signal
+message (VEH_MOD, 0x315)  0xCE3A0  48A8  signal
+Air system, air to EGR mass flow, plausibility  0xCE4F2  486A  signal
+NOx sensor before DeNOx cat', plausibility  0xCE4F4  486B  signal
+NOx sensor after DeNOx cat', plausibility  0xCE4F6  486C  signal
+control unit  0xCE4F8  486D  signal
+energy saving mode active  0xCE4FA  482A  signal
+energy saving mode active  0xCE4FC  482B  signal
+energy saving mode active  0xCE4FE  482C  signal
+0xCE500  482D  signal
+CAN bus A  0xCE58A  48F0  signal
+CAN bus A  0xCE58C  48F1  signal
+CAN bus A  0xCE58E  48F2  signal
+CAN bus A  0xCE590  48F3  signal
+
+--- 0x49xx  (48 codes) ---
+Air system within ND-AGR (LP EGR)  0xCDF0A  49A0  signal
+LIN bus : Communication fault  0xCDF0C  49A1  signal
+message (A_TEMP_RELATIVZEIT, 0x310)  0xCDF0E  49A2  signal
+message (A_TEMP_RELATIVZEIT, 0x310)  0xCDF10  49A3  signal
+misfire detection cylinder 4  0xCE142  4940  signal
+DDE control unit internal  0xCE144  4941  signal
+0xCE146  4942  signal
+0xCE148  4943  signal
+misfire detection cylinder 3  0xCE14A  4930  signal
+Reducing agent, recirculating pump unit  0xCE14C  4931  signal
+Air system, air to EGR mass flow, plausibility  0xCE14E  4932  signal
+Air system, air to EGR mass flow, plausibility  0xCE150  4933  signal
+misfire detection cylinder 5  0xCE162  4950  signal
+Reducing agent metering, release  0xCE164  4951  signal
+Pressure control SCR, overpressure fault, delivery module  0xCE166  4952  signal
+Reducing agent, delivery pump  0xCE168  4953  signal
+misfire detection cylinder 6  0xCE16A  4960  signal
+Reducing-agent active-tank delivery-module heating, activation  0xCE16C  4961  signal
+Reducing-agent active-tank delivery-module heating, activation  0xCE16E  4962  signal
+Reducing-agent active-tank delivery-module heating  0xCE170  4963  signal
+torque intervention DSC (nv)  0xCE192  4900  signal
+0xCE194  4901  signal
+0xCE196  4902  signal
+0xCE198  4903  signal
+exhaust temperature sensor before turbine, signal  0xCE202  49C5  signal
+exhaust temperature sensor before turbine, signal  0xCE204  49C6  signal
+0xCE206  49C7  signal
+0xCE208  49C8  signal
+LIN bus : Communication fault  0xCE32A  49A5  signal
+LIN bus : Communication fault  0xCE32C  49A6  signal
+message (RQ_STG_EFAN, 0x?)  0xCE32E  49A7  signal
+message (RQ_STG_EFAN, 0x?)  0xCE330  49A8  signal
+Exhaust backpressure sensor before turbocharger, plausibility  0xCE342  4990  signal
+message (STAT_KOMBI, 0x1B4)  0xCE344  4991  signal
+message (STAT_KOMBI, 0x1B4)  0xCE346  4992  signal
+message (STAT_KOMBI, 0x1B4)  0xCE348  4993  signal
+CAN bus C  0xCE3AA  49F0  signal
+CAN bus  0xCE3AC  49F1  signal
+message (WHEEL_SPEED, 0xCE)  0xCE3AE  49F2  signal
+message (WHEEL_SPEED, 0xCE)  0xCE3B0  49F3  signal
+torque intervention gearbox (nv)  0xCE3CA  4920  signal
+Oil level sensor, signal  0xCE3CC  4921  signal
+Nitrogen oxide sensor upstream of SCR catalytic converter,  0xCE3CE  4922  signal
+Nitrogen oxide sensor upstream of SCR catalytic converter,  0xCE3D0  4923  signal
+CAN bus B  0xCE592  4910  signal
+CAN bus B  0xCE594  4911  signal
+CAN bus B  0xCE596  4912  signal
+CAN bus B  0xCE598  4913  signal
+
+--- 0x4Axx  (104 codes) ---
+alternator (Layer_GEN)  0xCDF22  4A15  signal
+alternator (Layer_GEN)  0xCDF24  4A16  signal
+alternator (Layer_GEN)  0xCDF26  4A17  signal
+alternator (Layer_GEN)  0xCDF28  4A18  signal
+alternator (Layer_BSD)  0xCDF2A  4A05  signal
+alternator (Layer_BSD)  0xCDF2C  4A06  signal
+alternator (Layer_BSD)  0xCDF2E  4A07  signal
+alternator (Layer_BSD)  0xCDF30  4A08  signal
+electric auxiliary heater  0xCDF42  4AB0  signal
+Exhaust temperature sensors, plausibility  0xCDF44  4AB1  signal
+electric auxiliary heater  0xCDF46  4AB2  signal
+Exhaust temperature sensor 6, plausibility  0xCDF48  4AB3  signal
+electric auxiliary heater 2 (nv)  0xCDF4A  4AC0  signal
+0xCDF4C  4AC1  signal
+electric auxiliary heater 2 (nv)  0xCDF4E  4AC2  signal
+0xCDF50  4AC3  signal
+electric auxiliary heater 3 (nv)  0xCDF52  4AD0  signal
+0xCDF54  4AD1  signal
+electric auxiliary heater 3 (nv)  0xCDF56  4AD2  signal
+0xCDF58  4AD3  signal
+intelligent battery sensor (Layer_DIBS1)  0xCDF92  4A25  signal
+intelligent battery sensor (Layer_DIBS1)  0xCDF94  4A26  signal
+intelligent battery sensor (Layer_DIBS1)  0xCDF96  4A27  signal
+intelligent battery sensor (Layer_DIBS1)  0xCDF98  4A28  signal
+intelligent battery sensor (Layer_DIBS2)  0xCDF9A  4A35  signal
+intelligent battery sensor (Layer_DIBS2)  0xCDF9C  4A36  signal
+intelligent battery sensor (Layer_DIBS2)  0xCDF9E  4A37  signal
+intelligent battery sensor (Layer_DIBS2)  0xCDFA0  4A38  signal
+intelligent battery sensor (Layer_DIBS3)  0xCDFA2  4A45  signal
+intelligent battery sensor (Layer_DIBS3)  0xCDFA4  4A46  signal
+intelligent battery sensor (Layer_DIBS3)  0xCDFA6  4A47  signal
+intelligent battery sensor (Layer_DIBS3)  0xCDFA8  4A48  signal
+power management vehicle electrics (Layer_PMBN)  0xCDFAA  4A65  signal
+power management vehicle electrics (Layer_PMBN)  0xCDFAC  4A66  signal
+power management vehicle electrics (Layer_PMBN)  0xCDFAE  4A67  signal
+power management vehicle electrics (Layer_PMBN)  0xCDFB0  4A68  signal
+power management battery (Layer_PMBATT)  0xCDFB2  4A55  signal
+power management battery (Layer_PMBATT)  0xCDFB4  4A56  signal
+power management battery (Layer_PMBATT)  0xCDFB6  4A57  signal
+power management battery (Layer_PMBATT)  0xCDFB8  4A58  signal
+0xCE03A  4A9A  signal
+0xCE03C  4A9B  signal
+alternator  0xCE03E  4A9C  signal
+0xCE040  4A9D  signal
+bit-serial data interface BSD  0xCE0D2  4A10  signal
+Oxygen sensor after catalytic converter  0xCE0D4  4A11  signal
+Oxygen sensor after catalytic converter  0xCE0D6  4A12  signal
+bit-serial data interface BSD  0xCE0D8  4A13  signal
+brake booster vacuum sensor, signal  0xCE10A  4AFA  signal
+brake booster vacuum sensor, signal  0xCE10C  4AFB  signal
+0xCE10E  4AFC  signal
+0xCE110  4AFD  signal
+multifunction steering wheel, signal  0xCE1AA  4A30  signal
+multifunction steering wheel, signal  0xCE1AC  4A31  signal
+multifunction steering wheel, signal  0xCE1AE  4A32  signal
+multifunction steering wheel, signal  0xCE1B0  4A33  signal
+0xCE1BA  4A7A  signal
+0xCE1BC  4A7B  signal
+0xCE1BE  4A7C  signal
+torque monitoring DCC  0xCE1C0  4A7D  signal
+E-box fan, control circuit  0xCE1DA  4AE0  signal
+E-box fan, control circuit  0xCE1DC  4AE1  signal
+E-box fan, control circuit  0xCE1DE  4AE2  signal
+E-box fan, control circuit  0xCE1E0  4AE3  signal
+control unit temperature sensor, signal  0xCE1E2  4AF0  signal
+control unit temperature sensor, signal  0xCE1E4  4AF1  signal
+0xCE1E6  4AF2  signal
+0xCE1E8  4AF3  signal
+0xCE28A  4A73  signal
+DDE control unit internal  0xCE28C  4A71  signal
+Engine-speed limitation with vehicle stationary  0xCE28E  4A72  signal
+map FMTC_trq2qBas_MAP incorrect  0xCE290  4A70  signal
+Clutch, plausibility  0xCE2C2  4A95  signal
+0xCE2C4  4A96  signal
+message (CBS_RESET_2, 0x580)  0xCE2C6  4A97  signal
+message (CBS_RESET_2, 0x580)  0xCE2C8  4A98  signal
+0xCE332  4AA5  signal
+DDE control unit internal  0xCE334  4AA6  signal
+message (STAT_ANHAENGER, 0x2E4)  0xCE336  4AA7  signal
+message (STAT_ANHAENGER, 0x2E4)  0xCE338  4AA8  signal
+Exhaust temperature sensor 5, plausibility  0xCE382  4AB5  signal
+Exhaust temperature sensor 4, plausibility  0xCE384  4AB6  signal
+message (UHRZEIT_DATUM, 0x2F8)  0xCE386  4AB7  signal
+message (UHRZEIT_DATUM, 0x2F8)  0xCE388  4AB8  signal
+immobiliser interface fault  0xCE43A  4A40  signal
+immobiliser interface fault  0xCE43C  4A41  signal
+immobiliser interface fault  0xCE43E  4A42  signal
+immobiliser interface fault  0xCE440  4A43  signal
+immobiliser EEPROM rolling code storage faulty  0xCE442  4A50  signal
+immobiliser EEPROM rolling code storage faulty  0xCE444  4A51  signal
+oxygen sensor after catalytic converter, heating  0xCE446  4A52  signal
+oxygen sensor after catalytic converter, activation heating  0xCE448  4A53  signal
+immobiliser tampering  0xCE44A  4A60  signal
+immobiliser tampering  0xCE44C  4A61  signal
+immobiliser tampering  0xCE44E  4A62  signal
+immobiliser tampering  0xCE450  4A63  signal
+dummy fault (Layer_FltMngTst)  0xCE4AA  4A8A  signal
+dummy fault (Layer_FltMngTst)  0xCE4AC  4A8B  signal
+dummy fault (Layer_FltMngTst)  0xCE4AE  4A8C  signal
+dummy fault (Layer_FltMngTst)  0xCE4B0  4A8D  signal
+0xCE6C2  4A00  signal
+0xCE6C4  4A01  signal
+wake-up line (BN 12h) or terminal 15 (BN 11h)  0xCE6C6  4A02  signal
+wake-up line (BN 12h) or terminal 15 (BN 11h)  0xCE6C8  4A03  signal
+
+--- 0x4Bxx  (64 codes) ---
+intake air temperature sensor, signal  0xCDE72  4BA0  signal
+intake air temperature sensor, signal  0xCDE74  4BA1  signal
+Injector, cylinder 2, injector-rate adjustment  0xCDE76  4BA2  signal
+Injector, cylinder 6, injector-rate adjustment  0xCDE78  4BA3  signal
+supply voltage air mass meter  0xCDF02  4BB0  signal
+supply voltage air mass meter  0xCDF04  4BB1  signal
+NOx sensor before DeNOx cat., plausibility NOx  0xCDF06  4BB2  signal
+NOx sensor before DeNOx cat., plausibility NOx  0xCDF08  4BB3  signal
+air mass meter  0xCDF12  4BB5  signal
+air mass meter  0xCDF14  4BB6  signal
+air mass meter  0xCDF16  4BB7  signal
+0xCDF18  4BB8  signal
+air mass meter  0xCDF1A  4BC0  signal
+air mass meter  0xCDF1C  4BC1  signal
+air mass meter  0xCDF1E  4BC2  signal
+Exhaust-gas temperature controller, plausibility  0xCDF20  4BC3  signal
+intake air temperature sensor (reference signal for air mass meter)  0xCDF32  4BC5  signal
+intake air temperature sensor (reference signal for air mass meter)  0xCDF34  4BC6  signal
+intake air temperature sensor (reference signal for air mass meter)  0xCDF36  4BC7  signal
+Exhaust-gas temperature controller, plausibility  0xCDF38  4BC8  signal
+oil quality sensor (Layer_QLT)  0xCDF82  4B35  signal
+oil quality sensor (Layer_QLT)  0xCDF84  4B36  signal
+oil quality sensor (Layer_QLT)  0xCDF86  4B37  signal
+oil quality sensor (Layer_QLT)  0xCDF88  4B38  signal
+Exhaust gas temperature sensor after exhaust gas recirculation cooler, range  0xCDF8A  4BD0  signal
+Exhaust gas temperature sensor after exhaust gas recirculation cooler, range  0xCDF8C  4BD1  signal
+torque request ARS  0xCDF8E  4BD2  signal
+Mixture quality inadequate  0xCDF90  4BD3  signal
+Particulate filter system  0xCE17A  4BBA  signal
+fuel level  0xCE17C  4BBB  signal
+NOx sensor after DeNOx cat., plausibility NOx  0xCE17E  4BBC  signal
+NOx sensor after DeNOx cat., plausibility NOx  0xCE180  4BBD  signal
+control unit temperature  0xCE1EA  4B00  signal
+Oxygen-sensor control, plausibility  0xCE1EC  4B01  signal
+Oxygen-sensor control, control deviation  0xCE1EE  4B02  signal
+Oxygen-sensor control, control deviation  0xCE1F0  4B03  signal
+Charge-air pressure control, plausibility  0xCE2B2  4B2A  signal
+Reducing-agent delivery pump  0xCE2B4  4B2B  signal
+message (BEDIENUNG_MSA, 0x195)  0xCE2B6  4B2C  signal
+message (BEDIENUNG_MSA, 0x195)  0xCE2B8  4B2D  signal
+message (GEARBX_DATA, 0xBA)  0xCE2D2  4BE0  signal
+message (GEARBX_DATA, 0xBA)  0xCE2D4  4BE1  signal
+message (GEARBX_DATA, 0xBA)  0xCE2D6  4BE2  signal
+message (GEARBX_DATA, 0xBA)  0xCE2D8  4BE3  signal
+message (GEARBX_DATA2, 0x1A2)  0xCE2DA  4BE5  signal
+message (GEARBX_DATA2, 0x1A2)  0xCE2DC  4BE6  signal
+message (GEARBX_DATA2, 0x1A2)  0xCE2DE  4BE7  signal
+message (GEARBX_DATA2, 0x1A2)  0xCE2E0  4BE8  signal
+Nitrogen oxide sensor after SCR catalytic converter, NOx signal  0xCE2EA  4BF0  signal
+Nitrogen oxide sensor downstream of SCR catalytic converter, supply voltage  0xCE2EC  4BF1  signal
+message (HEAT_AC, 0x1B5)  0xCE2EE  4BF2  signal
+message (HEAT_AC, 0x1B5)  0xCE2F0  4BF3  signal
+Nitrogen oxide sensor before SCR catalytic converter, NOx signal  0xCE2FA  4BF5  signal
+Nitrogen oxide sensor upstream of SCR catalytic converter, supply voltage  0xCE2FC  4BF6  signal
+message (MILEAGE_RANGE, 0x330)  0xCE2FE  4BF7  signal
+message (MILEAGE_RANGE, 0x330)  0xCE300  4BF8  signal
+Nitrogen oxide sensor downstream of SCR catalytic converter, short circuit to ground  0xCE322  4B3A  signal
+Nitrogen oxide sensor downstream of SCR catalytic converter, short circuit to B+  0xCE324  4B3B  signal
+message (RQ_MSA_FN, 0x5F8)  0xCE326  4B3C  signal
+message (RQ_MSA_FN, 0x5F8)  0xCE328  4B3D  signal
+rail pressure plausibility, quantity controlled (nv)  0xCE66A  4B80  signal
+Exhaust-gas recirculation-rate control, control deviation  0xCE66C  4B81  signal
+Exhaust-gas recirculation-rate control, control deviation  0xCE66E  4B82  signal
+Message (REFUEL QUANTITY, 0x311)  0xCE670  4B83  signal
+
+--- 0x4Cxx  (44 codes) ---
+additive tank level  0xCDE7A  4C9A  signal
+Message (driver detection, 0x2F1)  0xCDE7C  4C9B  signal
+Message (driver detection, 0x2F1)  0xCDE7E  4C9C  signal
+0xCDE80  4C9D  signal
+additive system, status  0xCDFFA  4C4A  signal
+0xCDFFC  4C4B  signal
+Reducing agent pressure line heater  0xCDFFE  4C4C  signal
+Reducing-agent repumping unit, activation  0xCE000  4C4D  signal
+message (OP_CRCTLACC, 0x194)  0xCE302  4C00  signal
+message (OP_CRCTLACC, 0x194)  0xCE304  4C01  signal
+message (OP_CRCTLACC, 0x194)  0xCE306  4C02  signal
+message (OP_CRCTLACC, 0x194)  0xCE308  4C03  signal
+Charge-air temperature sensor, plausibility  0xCE31A  4C5A  signal
+Ambient temperature sensor, plausibility  0xCE31C  4C5B  signal
+message (REFUELING_VOLUME, 0x311)  0xCE31E  4C5C  signal
+message (REFUELING_VOLUME, 0x311)  0xCE320  4C5D  signal
+0xCE33A  4C10  signal
+0xCE33C  4C11  signal
+message (STAT_DSC, 0x19E)  0xCE33E  4C12  signal
+message (STAT_DSC, 0x19E)  0xCE340  4C13  signal
+message (TERMINAL, 0x130)  0xCE37A  4C15  signal
+message (TERMINAL, 0x130)  0xCE37C  4C16  signal
+message (TERMINAL, 0x130)  0xCE37E  4C17  signal
+message (TERMINAL, 0x130)  0xCE380  4C18  signal
+message (TORQUE_DSC, 0xB6)  0xCE38A  4C20  signal
+message (TORQUE_DSC, 0xB6)  0xCE38C  4C21  signal
+message (TORQUE_DSC, 0xB6)  0xCE38E  4C22  signal
+message (TORQUE_DSC, 0xB6)  0xCE390  4C23  signal
+Exhaust-gas recirculation controller, position sensor, range  0xCE3A2  4C25  signal
+Low-pressure exhaust-gas recirculation controller, position sensor, range  0xCE3A4  4C26  signal
+message (VELOCITY, 0x1A0)  0xCE3A6  4C27  signal
+message (VELOCITY, 0x1A0)  0xCE3A8  4C28  signal
+additive pump  0xCE51A  4C6A  signal
+Exhaust-gas temperature controller, control deviation  0xCE51C  4C6B  signal
+Exhaust-gas temperature controller, control deviation  0xCE51E  4C6C  signal
+Exhaust-gas temperature controller, control deviation  0xCE520  4C6D  signal
+LIN bus  0xCE522  4C7A  signal
+Reducing-agent metering valve, activation  0xCE524  4C7B  signal
+Reducing-agent metering valve, activation  0xCE526  4C7C  signal
+Temperature sensors, plausibility  0xCE528  4C7D  signal
+LIN bus  0xCE52A  4C8A  signal
+Exhaust backpressure before turbocharger, plausibility  0xCE52C  4C8B  signal
+Exhaust backpressure before turbocharger, plausibility  0xCE52E  4C8C  signal
+0xCE530  4C8D  signal
+
+--- 0x4Dxx  (12 codes) ---
+maximum additive quantity  0xCDFEA  4DEA  signal
+Smooth-running regulator  0xCDFEC  4DEB  signal
+Idle speed, plausibility  0xCDFEE  4DEC  signal
+Idle speed, plausibility  0xCDFF0  4DED  signal
+oil consumption  0xCE182  4DFA  signal
+Engine switch-off time  0xCE184  4DFB  signal
+Message (SSM_Reply, 0xE8)  0xCE186  4DFC  signal
+Message (SSM_Reply, 0xE8)  0xCE188  4DFD  signal
+message (TORQUE_GEARBX, 0xB5)  0xCE392  4DF0  signal
+message (TORQUE_GEARBX, 0xB5)  0xCE394  4DF1  signal
+message (TORQUE_GEARBX, 0xB5)  0xCE396  4DF2  signal
+message (TORQUE_GEARBX, 0xB5)  0xCE398  4DF3  signal

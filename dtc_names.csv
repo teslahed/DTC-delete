@@ -1,0 +1,728 @@
+code,name,source
+3000,"DME: Vehicle speed, plausibility",ista
+4000,"fuel temperature sensor, signal",manual
+4001,"fuel temperature sensor, signal",manual
+4004,"intercooler bypass position, short-term drift",manual
+4014,intercooler bypass position control,manual
+4019,intercooler bypass position control,manual
+4024,"intercooler bypass valve, plausibility",manual
+4030,"exhaust temperature sensor before catalytic converter, signal",manual
+4031,"exhaust temperature sensor before catalytic converter, signal",manual
+4032,"exhaust temperature sensor before catalytic converter, signal",manual
+4034,fuel level,manual
+4049,injector quantity adjustment,manual
+404F,injector quantity adjustment,manual
+4054,EGR actuator output stage,manual
+4059,EGR actuator output stage,manual
+405E,EGR actuator output stage,manual
+405F,EGR actuator output stage,manual
+4060,"ambient pressure sensor (built into control unit), signal",manual
+4061,"ambient pressure sensor (built into control unit), signal",manual
+4062,"ambient pressure sensor (built into control unit), signal",manual
+4063,"ambient pressure sensor (built into control unit), signal",manual
+4064,"EGR actuator output 1 (DC+), control circuit",manual
+4069,"EGR actuator output 1 (DC+), control circuit",manual
+406E,"EGR actuator output 1 (DC+), control circuit",manual
+4072,"clutch switch, signal",manual
+4073,"clutch switch, signal",manual
+4074,"EGR actuator output 2 (DC-), control circuit",manual
+4079,"EGR actuator output 2 (DC-), control circuit",manual
+407E,"EGR actuator output 2 (DC-), control circuit",manual
+4082,"brake light / brake test switch, signals",manual
+4083,"brake light / brake test switch, signals",manual
+4084,"EGR actuator position sensor, signal",manual
+4089,"EGR actuator position sensor, signal",manual
+4093,info - safety case,manual
+409F,"EGR actuator position sensor, plausibility",manual
+40A0,alternator load signal,manual
+40A1,alternator load signal,manual
+40A4,"EGR actuator position, long-term drift",manual
+40B0,fault path 1 for air conditioning pressure (nv),manual
+40B1,fault path 1 for air conditioning pressure (nv),manual
+40B2,fault path 1 for air conditioning pressure (nv),manual
+40B3,fault path 1 for air conditioning pressure (nv),manual
+40B4,"EGR actuator position, short-term drift",manual
+40C0,fault path 2 for air conditioning pressure (nv),manual
+40C1,fault path 2 for air conditioning pressure (nv),manual
+40C4,"EGR valve, plausibility",manual
+40D0,"air conditioning pressure sensor, signal",manual
+40D1,"air conditioning pressure sensor, signal",manual
+40D4,EGR actuator position control,manual
+40E0,alternator,manual
+40E9,EGR actuator position control,manual
+40F4,"electric fan stage 1, control circuit",manual
+40F9,"electric fan stage 1, control circuit",manual
+40FE,"electric fan stage 1, control circuit",manual
+40FF,"electric fan stage 1, control circuit",manual
+4104,"electric fan stage 2, control circuit",manual
+4109,"electric fan stage 2, control circuit",manual
+410E,"electric fan stage 2, control circuit",manual
+410F,"electric fan stage 2, control circuit",manual
+4112,fault path of air conditioning power stage (nv),manual
+4113,fault path of air conditioning power stage (nv),manual
+411F,"refuelling detection, plausibility",manual
+4120,DDE main relay,manual
+4121,DDE main relay,manual
+412E,"message (STAT_ZV_KLAPPEN, 0x2FC)",manual
+412F,"message (STAT_ZV_KLAPPEN, 0x2FC)",manual
+4134,"neutral gear sensor, signal",manual
+4139,"neutral gear sensor, signal",manual
+413E,"neutral gear sensor, signal",manual
+413F,"neutral gear sensor, signal",manual
+4144,glow system,manual
+4159,glow system,manual
+4160,"low pressure pump relay, control circuit",manual
+4161,"low pressure pump relay, control circuit",manual
+4162,"low pressure pump relay, control circuit",manual
+4163,"low pressure pump relay, control circuit",manual
+4164,Layer_NGLERN,manual
+4169,Layer_NGLERN,manual
+416E,Layer_NGLERN,manual
+416F,Layer_NGLERN,manual
+4174,"particulate filter differential pressure sensor, signal",manual
+4179,"particulate filter differential pressure sensor, signal",manual
+417F,"particulate filter differential pressure sensor, signal",manual
+4180,"boost pressure actuator, control circuit",manual
+4183,"Diesel particulate filter, plausibility",ista
+4184,"particulate filter differential pressure sensor, plausibility",manual
+4191,"boost pressure actuator, control circuit",manual
+4194,"exhaust temperature sensor before particulate filter, signal",manual
+4199,"exhaust temperature sensor before particulate filter, signal",manual
+419E,"exhaust temperature sensor before particulate filter, signal",manual
+419F,"exhaust temperature sensor before particulate filter, signal",manual
+41A2,"boost pressure actuator, control circuit",manual
+41A3,"boost pressure actuator, control circuit",manual
+41A4,particulate filter system,manual
+41A6,"message (CBS_RESET, 0x580)",manual
+41A7,"message (CBS_RESET, 0x580)",manual
+41A8,"message (CBS_RESET, 0x580)",manual
+41B4,particulate filter system,manual
+41B5,fault path for gearbox temperature,manual
+41C4,particulate filter system,manual
+41D4,particulate filter system,manual
+41E9,"rail pressure plausibility, quantity controlled (fuel empty strategy)",manual
+41ED,cyclic authentication,manual
+41EE,"rail pressure plausibility, quantity controlled (fuel empty strategy)",manual
+41EF,"rail pressure plausibility, quantity controlled (fuel empty strategy)",manual
+41F4,"rail pressure plausibility, quantity controlled (fuel empty strategy)",manual
+41F9,SCR system: System error and poor urea/water mixture quality detected,ista
+41FA,"NOx sensor after DeNOx catalytic converter, plausibility",ista
+41FB,"NOx sensor before DeNOx catalytic converter, plausibility",ista
+41FD,cyclic authentication,manual
+4204,"starter lock relay, control circuit",manual
+4209,"starter lock relay, control circuit",manual
+420E,"starter lock relay, control circuit",manual
+420F,"starter lock relay, control circuit",manual
+4214,"MSA starter-generator, control circuit",manual
+4219,"MSA starter-generator, control circuit",manual
+421E,"MSA starter-generator, control circuit",manual
+421F,"MSA starter-generator, control circuit",manual
+4244,swirl flap actuator,manual
+4249,swirl flap actuator,manual
+424E,swirl flap actuator,manual
+424F,swirl flap actuator,manual
+4254,"intake air temperature sensor, signal",manual
+4259,"intake air temperature sensor, signal",manual
+425D,"accelerator pedal module potentiometer, plausibility",manual
+425E,"NOx sensor after DeNOx catalytic converter, signal NOx, binary lambda, linear lambda or heating",ista
+425F,"NOx sensor after DeNOx catalytic converter, signal NOx, binary lambda, linear lambda or heating",ista
+4290,"NOx sensor after DeNOx catalytic converter, plausibility",ista
+4291,"NOx sensor before DeNOx catalytic converter, plausibility",ista
+4292,"Relay for coolant pump, charge air cooler, activation",ista
+4293,control unit internal 16,manual
+42A0,glow relay,manual
+42A1,glow relay,manual
+42A2,glow relay,manual
+42A3,glow relay,manual
+42B5,speed monitoring,manual
+42B6,"Exhaust temperature sensor upstream of diesel particulate filter, signal",ista
+42B7,"Exhaust temperature sensor upstream of diesel particulate filter, signal",ista
+42B8,"Exhaust temperature sensor upstream of diesel particulate filter, plausibility",ista
+42C0,"oil pressure warning lamp, control circuit",manual
+42C1,"oil pressure warning lamp, control circuit",manual
+42C2,"oil pressure warning lamp, control circuit",manual
+42C3,"oil pressure warning lamp, control circuit",manual
+42D0,power stage fault status for MIL (nv),manual
+42D1,power stage fault status for MIL (nv),manual
+42D2,power stage fault status for MIL (nv),manual
+42D3,power stage fault status for MIL (nv),manual
+4300,"Delivery control valve, activation",ista
+4301,"Exhaust gas recirculation control, function",ista
+4302,"quantity control valve, control circuit",manual
+4303,"quantity control valve, control circuit",manual
+4304,DDE control unit internal,ista
+4309,DDE control unit internal,ista
+430E,"message (FAHRZEUGTYP, 0x388)",manual
+430F,"message (FAHRZEUGTYP, 0x388)",manual
+4310,"quantity control valve, control circuit",manual
+4311,"Fuel injection rate, plausibility",ista
+4312,"Fuel injection rate, plausibility",ista
+4313,"Exhaust gas recirculation-rate control, control deviation",ista
+4320,"Delivery control valve, activation",ista
+4321,"quantity control valve, control circuit",manual
+4322,"NOx sensor before SCR catalytic converter, NOx plausibility",ista
+4323,"NOx sensor before SCR catalytic converter, NOx plausibility",ista
+4354,"No message (OBD diagnosis, SCR, 0x3EE), receiver DDE, transmitter SCR",ista
+4359,"Fuel injection rate monitoring (FMO), function",ista
+435E,"Charging pressure sensor after low-pressure compressor, signal",ista
+435F,"gearbox converter speed, plausibility",manual
+4364,"Charging pressure sensor after low-pressure compressor, area",ista
+4369,"NOx sensor before DeNOx catalytic converter, NOx plausibility",ista
+436E,"EGR actuator, control circuit",manual
+436F,"Reducing agent active tank temperature sensor, plausibility",ista
+4374,"message (STAT_GANG_RUECKWAERTS, 0x3B0)",manual
+4379,"message (STAT_GANG_RUECKWAERTS, 0x3B0)",manual
+437A,"Zero-quantity adaptation, function",ista
+437B,"Exhaust-gas temperature sensor downstream of additional EGR cooler, signal",ista
+437C,"Exhaust-gas temperature sensor downstream of additional EGR cooler, signal",ista
+437D,torque monitoring DCC,manual
+437E,"message (STAT_GANG_RUECKWAERTS, 0x3B0)",manual
+437F,"message (STAT_GANG_RUECKWAERTS, 0x3B0)",manual
+4384,"Coolant temperature sensor upstream of EGR cooler, signal",ista
+4389,"Auxiliary water pump for low temperature EGR, activation",ista
+438E,"Additional EGR cooler bypass flap, activation",ista
+438F,"neutral gear sensor, plausibility",manual
+4390,"charge air temperature sensor, signal",manual
+4391,"charge air temperature sensor, signal",manual
+4392,"charge air temperature sensor, signal",manual
+4393,"Additional EGR cooler bypass flap, activation",ista
+4394,"Additional EGR cooler bypass flap, activation",ista
+4399,"Crankshaft sensor, signal",ista
+439F,"neutral gear sensor, plausibility",manual
+43A4,additive pump,manual
+43B0,power stage fault status for system lamp (nv),manual
+43B1,power stage fault status for system lamp (nv),manual
+43B2,power stage fault status for system lamp (nv),manual
+43B3,power stage fault status for system lamp (nv),manual
+43B4,additive pump,manual
+43B9,additive pump,manual
+43BE,additive pump,manual
+43C0,"throttle actuator, control circuit",manual
+43C4,additive pump,manual
+43C9,additive pump,manual
+43CE,additive pump,manual
+43D1,"throttle actuator, control circuit",manual
+43DF,"DDE: Brake-vacuum sensor, plausibility",manual
+43E2,"throttle actuator, control circuit",manual
+43E3,"throttle actuator, control circuit",manual
+43F0,"electric auxiliary heater, control circuit",manual
+43F1,"electric auxiliary heater, control circuit",manual
+43F2,"electric auxiliary heater, control circuit",manual
+43F3,"electric auxiliary heater, control circuit",manual
+4403,control unit internal 17,manual
+4409,"Shut-off valve for coolant expansion tank, activation",ista
+440E,"clutch switch, plausibility",manual
+440F,"clutch switch, plausibility",manual
+4410,"injector cylinder 1, control circuit",manual
+4411,"injector cylinder 1, control circuit",manual
+4412,"injector cylinder 1, control circuit",manual
+4413,"injector cylinder 1, control circuit",manual
+441A,"injector cylinder 1, control circuit",manual
+441B,"injector cylinder 1, control circuit",manual
+441C,"injector cylinder 1, control circuit",manual
+441D,"injector cylinder 1, control circuit",manual
+4420,"injector cylinder 2, control circuit",manual
+4421,"injector cylinder 2, control circuit",manual
+4422,"injector cylinder 2, control circuit",manual
+4423,"injector cylinder 2, control circuit",manual
+442A,"injector cylinder 2, control circuit",manual
+442B,"injector cylinder 2, control circuit",manual
+442C,"injector cylinder 2, control circuit",manual
+442D,"injector cylinder 2, control circuit",manual
+4430,"injector cylinder 3, control circuit",manual
+4431,"injector cylinder 3, control circuit",manual
+4432,"injector cylinder 3, control circuit",manual
+4433,"injector cylinder 3, control circuit",manual
+443A,"injector cylinder 3, control circuit",manual
+443B,"injector cylinder 3, control circuit",manual
+443C,"injector cylinder 3, control circuit",manual
+443D,"injector cylinder 3, control circuit",manual
+4440,"injector cylinder 4, control circuit",manual
+4441,"injector cylinder 4, control circuit",manual
+4442,"injector cylinder 4, control circuit",manual
+4443,"injector cylinder 4, control circuit",manual
+444A,"injector cylinder 4, control circuit",manual
+444B,"injector cylinder 4, control circuit",manual
+444C,"injector cylinder 4, control circuit",manual
+444D,"injector cylinder 4, control circuit",manual
+4450,"injector cylinder 5, control circuit",manual
+4451,"injector cylinder 5, control circuit",manual
+4452,"injector cylinder 5, control circuit",manual
+4453,"injector cylinder 5, control circuit",manual
+4457,"message (LENKRADWINKEL, 0xC4)",manual
+4458,"message (LENKRADWINKEL, 0xC4)",manual
+445A,"injector cylinder 5, control circuit",manual
+445B,"injector cylinder 5, control circuit",manual
+445C,"injector cylinder 5, control circuit",manual
+445D,"injector cylinder 5, control circuit",manual
+4460,"injector cylinder 6, control circuit",manual
+4461,"injector cylinder 6, control circuit",manual
+4462,"injector cylinder 6, control circuit",manual
+4463,"injector cylinder 6, control circuit",manual
+446A,"injector cylinder 6, control circuit",manual
+446B,"injector cylinder 6, control circuit",manual
+446C,"injector cylinder 6, control circuit",manual
+446D,"injector cylinder 6, control circuit",manual
+4473,control unit internal 18,manual
+4480,control unit internal 19,manual
+4481,"Reducing agent changeover valve, activation",ista
+4482,"Reducing agent active tank, feed cup, heating activation",ista
+4483,"Rail pressure sensor, deviation test",ista
+4490,"Engine guard, safety concept",ista
+4491,control unit internal 20,manual
+4492,"Automatic engine start-stop function, starter motor: Approved maximum number of starts has been reached (MSA starts under risk of moving into the running engine)",ista
+4493,"Automatic engine start-stop function, starter motor: approved maximum number of all engine starts reached",ista
+4499,"Transmission fluid cooler lines, automatic transmission",ista
+449E,"message (status_terminal request, 0x365)",manual
+449F,"message (status_terminal request, 0x365)",manual
+44A0,"injector bank 1, control circuit",manual
+44A1,"injector bank 1, control circuit",manual
+44A2,"injector bank 1, control circuit",manual
+44A3,"injector bank 1, control circuit",manual
+44A4,"message (ST_DVRG driver recognition, 0x2F1)",manual
+44A9,"message (ST_DVRG driver recognition, 0x2F1)",manual
+44AA,"injector bank 1, control circuit",manual
+44AB,"injector bank 1, control circuit",manual
+44AC,"injector bank 1, control circuit",manual
+44AD,"injector bank 1, control circuit",manual
+44AE,"message (ST_DVRG driver recognition, 0x2F1)",manual
+44AF,"message (ST_DVRG driver recognition, 0x2F1)",manual
+44B0,"injector bank 2, control circuit",manual
+44B1,"injector bank 2, control circuit",manual
+44B2,"injector bank 2, control circuit",manual
+44B3,"injector bank 2, control circuit",manual
+44BA,"injector bank 2, control circuit",manual
+44BB,"injector bank 2, control circuit",manual
+44BC,"injector bank 2, control circuit",manual
+44BD,"injector bank 2, control circuit",manual
+44C0,number of requested injections limited,manual
+44C1,number of requested injections limited,manual
+44C2,number of requested injections limited,manual
+44C3,Number of desired injections limited,ista
+4500,Rail pressure plausibility,ista
+4501,"EGR control, control deviation",manual
+4502,Rail pressure plausibility,ista
+4503,"No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS",ista
+4505,"No message (setpoint torque, 0xBC), receiver DDE, transmitter EGS",ista
+4507,"EGR control, control deviation",manual
+4508,"Coolant pump charge air cooler, plausibility",ista
+4520,"Preheating control unit, diagnosis feedback",ista
+4521,"boost pressure control, control deviation",manual
+4522,"Preheating control unit, diagnosis feedback",ista
+452A,info - particulate filter system,manual
+4530,"boost pressure control, control deviation",manual
+4531,"Oil level sensor, plausibility",ista
+4532,"Oil level sensor, plausibility",ista
+4533,"Oil level sensor, plausibility",ista
+453B,powertrain CAN bus,manual
+453C,powertrain CAN bus,manual
+453D,powertrain CAN bus,manual
+454B,Private CAN bus (master),ista
+454C,Private CAN bus (master),ista
+454D,Private CAN bus (master),ista
+4560,"rail pressure plausibility, quantity controlled",manual
+4561,Supply voltage 4,ista
+4562,Supply voltage 4,ista
+4563,Rail-pressure plausibility delivery-controlled,ista
+4565,"LIN bus, communication",ista
+4566,"No message (active cruise control, 0x193), receiver DDE, transmitter ACC",ista
+4567,"message (CODIERUNG_PM, 0x395)",manual
+4568,"message (CODIERUNG_PM, 0x395)",manual
+4570,"rail pressure plausibility, quantity controlled",manual
+4571,"No message (active cruise control, 0x193), receiver DDE, transmitter ACC",ista
+4577,"message (CTR_CRASH_SWO_EKP, 0x135)",manual
+4578,"message (CTR_CRASH_SWO_EKP, 0x135)",manual
+4580,"rail pressure plausibility, quantity controlled",manual
+4581,"4581CE Reducing-agent pressure line heating, activation",ista
+4582,Reducing agent active tank heating activation,ista
+4583,"Message (CALId-CVN from NOx sensor after DeNOx cat, 0x35B, CAN sensor)",ista
+4590,"rail pressure plausibility, quantity controlled",manual
+4591,"Smooth running controller, function",ista
+4592,"Smooth running controller, cylinder 4",ista
+4593,"Smooth running controller, cylinder 2",ista
+4595,"Smooth running controller, cylinder 6",ista
+4596,"Smooth running controller, cylinder 3",ista
+4597,"message (PRGG_CCTR, 0x331)",manual
+4598,"message (PRGG_CCTR, 0x331)",manual
+45A0,"rail pressure plausibility, quantity controlled",manual
+45A1,"Preheating control unit, production mode active",ista
+45A3,"Coolant temperature sensor after charge air intercooler, signal",ista
+45C0,"rail pressure plausibility, quantity controlled (nv)",manual
+45C1,"Post-injection, plausibility",ista
+45C2,"NOx sensor after SCR catalytic converter, plausibility",ista
+45C3,"NOx sensor before SCR catalytic converter, plausibility",ista
+45E1,"NOx sensor before SCR catalytic converter, plausibility",ista
+45E2,"NOx sensor after SCR catalytic converter, plausibility",ista
+45E3,master/slave monitoring,manual
+45F1,"45F1: Reducing agent, output of feed module heater power too high",ista
+45F2,master/slave monitoring,manual
+45F3,master/slave monitoring,manual
+4635,"Auxiliary coolant pump, diagnosis feedback",ista
+4636,"Auxiliary coolant pump, diagnosis feedback",ista
+4637,"message (ParkConsumer, 0x?)",manual
+4638,"message (ParkConsumer, 0x?)",manual
+464A,throttle position control,manual
+464B,throttle position control,manual
+464C,"LIN, message; auxiliary coolant pump for charge air cooler: Missing",ista
+464D,"LIN, message; auxiliary coolant pump for charge air cooler: Missing",ista
+465A,"throttle actuator, plausibility",manual
+465B,"No message (transmission data, 0x10A), receiver DDE, transmitter EGS",ista
+465C,"No message (transmission data, 0x10A), receiver DDE, transmitter EGS",ista
+465D,"No message (transmission data, 0x10A), receiver DDE, transmitter EGS",ista
+4660,supply voltage,manual
+4661,supply voltage,manual
+4662,"No message (transmission data, 0x10A), receiver DDE, transmitter EGS",ista
+4663,"bypass flap for low pressure compressor, activation",ista
+4670,supply voltage 1,manual
+4671,supply voltage 1,manual
+4672,"Charging pressure actuator VNT 2, status line",ista
+4673,"Charging pressure actuator VNT 2, status line",ista
+4680,supply voltage 2,manual
+4681,supply voltage 2,manual
+4682,"Intelligent alternator control, no coding",ista
+4683,"Intelligent battery sensor (IBS): Wake-up line, short to earth or B+",ista
+468A,"throttle position sensor, signal",manual
+468B,"throttle position sensor, signal",manual
+468C,Alternator,ista
+468D,Alternator,ista
+4690,supply voltage 3,manual
+4691,supply voltage 3,manual
+4692,Alternator,ista
+4693,Alternator,ista
+469D,"throttle position, plausibility",manual
+46A0,control unit internal 1,manual
+46A1,control unit internal 1,manual
+46A2,control unit internal 1,manual
+46A3,control unit internal 1,manual
+46AA,"throttle position, long-term drift",manual
+46B0,control unit internal 2,manual
+46B1,control unit internal 2,manual
+46B2,control unit internal 2,manual
+46B3,control unit internal 2,manual
+46BA,"throttle position, short-term drift",manual
+46BB,"bypass flap for low pressure compressor, activation",ista
+46BC,"Recirculated air flap for high pressure compressor 2, activation",ista
+46BD,"Recirculated air flap for high pressure compressor 2, activation",ista
+46C0,control unit internal 3,manual
+46C1,control unit internal 3,manual
+46C2,DDE control unit internal,ista
+46C3,"bypass flap, low pressure compressor, activation",ista
+46D0,control unit internal 4,manual
+46D1,control unit internal 4,manual
+46D2,control unit internal 4,manual
+46D3,control unit internal 4,manual
+46FA,glow indicator,manual
+46FB,glow indicator,manual
+46FC,glow indicator,manual
+46FD,glow indicator,manual
+4702,Intelligent battery sensor (IBS): Internal voltage measurement implausible,ista
+4703,control unit internal 7,manual
+4711,control unit internal 8,manual
+4712,control unit internal 8,manual
+4713,control unit internal 8,manual
+4715,dummy fault 1,manual
+4716,dummy fault 1,manual
+4717,dummy fault 1,manual
+4718,dummy fault 1,manual
+471A,"engine oil, critical oil mass",manual
+471B,"engine oil, critical oil mass",manual
+471C,"BSD, message; intelligent battery sensor (IBS): Missing",ista
+4723,control unit internal 9,manual
+472B,"engine oil, critical oil viscosity",manual
+472C,Power management: Undervoltage,ista
+472D,Power management: Overvoltage,ista
+4730,quantity control valve current control,manual
+4731,quantity control valve current control,manual
+4732,quantity control valve current control,manual
+4733,Power management: Total discharge,ista
+4740,control unit internal 11,manual
+4741,"Relay, pre-supply pump, activation",ista
+4742,"Oxygen sensor, plausibility",ista
+4743,"Oxygen sensor after catalytic converter, plausibility",ista
+4772,control unit internal 14,manual
+4773,control unit internal 14,manual
+4780,control unit internal 15,manual
+4781,control unit internal 15,manual
+4782,control unit internal 15,manual
+4783,control unit internal 15,manual
+4792,master/slave monitoring,manual
+4793,master/slave monitoring,manual
+47F7,"message (STAT_SITZBELEGUNG_GURT, 0x2FA)",manual
+47F8,"message (STAT_SITZBELEGUNG_GURT, 0x2FA)",manual
+4803,torque monitoring ACC,manual
+4810,torque intervention ACC,manual
+4811,"Charging pressure actuator, activation",ista
+4812,"Charge pressure actuator, output 2 (DC-), activation",ista
+4813,"Charge pressure actuator, output 1 (DC), activation",ista
+482A,energy saving mode active,manual
+482B,energy saving mode active,manual
+482C,energy saving mode active,manual
+4830,intake air temperature sensor,manual
+4831,intake air temperature sensor,manual
+4832,intake air temperature sensor,manual
+484A,"accelerator pedal module potentiometer, signal",manual
+484B,"NOx sensor before DeNOx cat', NOx plausibility",ista
+484C,"NOx sensor before DeNOx cat', NOx plausibility",ista
+484D,swirl flap actuator,ista
+4860,"Electric fan 2, actuation",ista
+4861,"Electric fan 2, actuation",ista
+4862,"Air system, air to EGR mass flow, plausibility",ista
+4863,cruise control,manual
+486A,"Air system, air to EGR mass flow, plausibility",ista
+486B,"NOx sensor before DeNOx cat', plausibility",ista
+486C,"NOx sensor after DeNOx cat', plausibility",ista
+486D,control unit,manual
+4870,misfire detection in several cylinders,manual
+4871,"NOx sensor before DeNOx cat, plausibility",ista
+4872,"NOx sensor after DeNOx cat', plausibility",ista
+4873,"Exhaust gas recirculation cooling, plausibility",ista
+4880,misfire detection cylinder 1,manual
+4890,misfire detection cylinder 2,manual
+48A5,"message (VEH_MOD, 0x315)",manual
+48A6,"message (VEH_MOD, 0x315)",manual
+48A7,"message (VEH_MOD, 0x315)",manual
+48A8,"message (VEH_MOD, 0x315)",manual
+48F0,CAN bus A,manual
+48F1,CAN bus A,manual
+48F2,CAN bus A,manual
+48F3,CAN bus A,manual
+4900,torque intervention DSC (nv),manual
+4910,CAN bus B,manual
+4911,CAN bus B,manual
+4912,CAN bus B,manual
+4913,CAN bus B,manual
+4920,torque intervention gearbox (nv),manual
+4921,"Oil level sensor, signal",ista
+4922,"Nitrogen oxide sensor upstream of SCR catalytic converter,",ista
+4923,"Nitrogen oxide sensor upstream of SCR catalytic converter,",ista
+4930,misfire detection cylinder 3,manual
+4931,"Reducing agent, recirculating pump unit",ista
+4932,"Air system, air to EGR mass flow, plausibility",ista
+4933,"Air system, air to EGR mass flow, plausibility",ista
+4940,misfire detection cylinder 4,manual
+4941,DDE control unit internal,ista
+4950,misfire detection cylinder 5,manual
+4951,"Reducing agent metering, release",ista
+4952,"Pressure control SCR, overpressure fault, delivery module",ista
+4953,"Reducing agent, delivery pump",ista
+4960,misfire detection cylinder 6,manual
+4961,"Reducing-agent active-tank delivery-module heating, activation",ista
+4962,"Reducing-agent active-tank delivery-module heating, activation",ista
+4963,Reducing-agent active-tank delivery-module heating,ista
+4990,"Exhaust backpressure sensor before turbocharger, plausibility",ista
+4991,"message (STAT_KOMBI, 0x1B4)",manual
+4992,"message (STAT_KOMBI, 0x1B4)",manual
+4993,"message (STAT_KOMBI, 0x1B4)",manual
+49A0,Air system within ND-AGR (LP EGR),ista
+49A1,LIN bus : Communication fault,ista
+49A2,"message (A_TEMP_RELATIVZEIT, 0x310)",manual
+49A3,"message (A_TEMP_RELATIVZEIT, 0x310)",manual
+49A5,LIN bus : Communication fault,ista
+49A6,LIN bus : Communication fault,ista
+49A7,"message (RQ_STG_EFAN, 0x?)",manual
+49A8,"message (RQ_STG_EFAN, 0x?)",manual
+49C5,"exhaust temperature sensor before turbine, signal",manual
+49C6,"exhaust temperature sensor before turbine, signal",manual
+49F0,CAN bus C,ista
+49F1,CAN bus,ista
+49F2,"message (WHEEL_SPEED, 0xCE)",manual
+49F3,"message (WHEEL_SPEED, 0xCE)",manual
+4A02,wake-up line (BN 12h) or terminal 15 (BN 11h),manual
+4A03,wake-up line (BN 12h) or terminal 15 (BN 11h),manual
+4A05,alternator (Layer_BSD),manual
+4A06,alternator (Layer_BSD),manual
+4A07,alternator (Layer_BSD),manual
+4A08,alternator (Layer_BSD),manual
+4A10,bit-serial data interface BSD,manual
+4A11,Oxygen sensor after catalytic converter,ista
+4A12,Oxygen sensor after catalytic converter,ista
+4A13,bit-serial data interface BSD,manual
+4A15,alternator (Layer_GEN),manual
+4A16,alternator (Layer_GEN),manual
+4A17,alternator (Layer_GEN),manual
+4A18,alternator (Layer_GEN),manual
+4A25,intelligent battery sensor (Layer_DIBS1),manual
+4A26,intelligent battery sensor (Layer_DIBS1),manual
+4A27,intelligent battery sensor (Layer_DIBS1),manual
+4A28,intelligent battery sensor (Layer_DIBS1),manual
+4A30,"multifunction steering wheel, signal",manual
+4A31,"multifunction steering wheel, signal",manual
+4A32,"multifunction steering wheel, signal",manual
+4A33,"multifunction steering wheel, signal",manual
+4A35,intelligent battery sensor (Layer_DIBS2),manual
+4A36,intelligent battery sensor (Layer_DIBS2),manual
+4A37,intelligent battery sensor (Layer_DIBS2),manual
+4A38,intelligent battery sensor (Layer_DIBS2),manual
+4A40,immobiliser interface fault,manual
+4A41,immobiliser interface fault,manual
+4A42,immobiliser interface fault,manual
+4A43,immobiliser interface fault,manual
+4A45,intelligent battery sensor (Layer_DIBS3),manual
+4A46,intelligent battery sensor (Layer_DIBS3),manual
+4A47,intelligent battery sensor (Layer_DIBS3),manual
+4A48,intelligent battery sensor (Layer_DIBS3),manual
+4A50,immobiliser EEPROM rolling code storage faulty,manual
+4A51,immobiliser EEPROM rolling code storage faulty,manual
+4A52,"oxygen sensor after catalytic converter, heating",ista
+4A53,"oxygen sensor after catalytic converter, activation heating",ista
+4A55,power management battery (Layer_PMBATT),manual
+4A56,power management battery (Layer_PMBATT),manual
+4A57,power management battery (Layer_PMBATT),manual
+4A58,power management battery (Layer_PMBATT),manual
+4A60,immobiliser tampering,manual
+4A61,immobiliser tampering,manual
+4A62,immobiliser tampering,manual
+4A63,immobiliser tampering,manual
+4A65,power management vehicle electrics (Layer_PMBN),manual
+4A66,power management vehicle electrics (Layer_PMBN),manual
+4A67,power management vehicle electrics (Layer_PMBN),manual
+4A68,power management vehicle electrics (Layer_PMBN),manual
+4A70,map FMTC_trq2qBas_MAP incorrect,manual
+4A71,DDE control unit internal,ista
+4A72,Engine-speed limitation with vehicle stationary,ista
+4A7D,torque monitoring DCC,manual
+4A8A,dummy fault (Layer_FltMngTst),manual
+4A8B,dummy fault (Layer_FltMngTst),manual
+4A8C,dummy fault (Layer_FltMngTst),manual
+4A8D,dummy fault (Layer_FltMngTst),manual
+4A95,"Clutch, plausibility",ista
+4A97,"message (CBS_RESET_2, 0x580)",manual
+4A98,"message (CBS_RESET_2, 0x580)",manual
+4A9C,alternator,manual
+4AA6,DDE control unit internal,ista
+4AA7,"message (STAT_ANHAENGER, 0x2E4)",manual
+4AA8,"message (STAT_ANHAENGER, 0x2E4)",manual
+4AB0,electric auxiliary heater,manual
+4AB1,"Exhaust temperature sensors, plausibility",ista
+4AB2,electric auxiliary heater,manual
+4AB3,"Exhaust temperature sensor 6, plausibility",ista
+4AB5,"Exhaust temperature sensor 5, plausibility",ista
+4AB6,"Exhaust temperature sensor 4, plausibility",ista
+4AB7,"message (UHRZEIT_DATUM, 0x2F8)",manual
+4AB8,"message (UHRZEIT_DATUM, 0x2F8)",manual
+4AC0,electric auxiliary heater 2 (nv),manual
+4AC2,electric auxiliary heater 2 (nv),manual
+4AD0,electric auxiliary heater 3 (nv),manual
+4AD2,electric auxiliary heater 3 (nv),manual
+4AE0,"E-box fan, control circuit",manual
+4AE1,"E-box fan, control circuit",manual
+4AE2,"E-box fan, control circuit",manual
+4AE3,"E-box fan, control circuit",manual
+4AF0,"control unit temperature sensor, signal",manual
+4AF1,"control unit temperature sensor, signal",manual
+4AFA,"brake booster vacuum sensor, signal",manual
+4AFB,"brake booster vacuum sensor, signal",manual
+4B00,control unit temperature,manual
+4B01,"Oxygen-sensor control, plausibility",ista
+4B02,"Oxygen-sensor control, control deviation",ista
+4B03,"Oxygen-sensor control, control deviation",ista
+4B2A,"Charge-air pressure control, plausibility",ista
+4B2B,Reducing-agent delivery pump,ista
+4B2C,"message (BEDIENUNG_MSA, 0x195)",manual
+4B2D,"message (BEDIENUNG_MSA, 0x195)",manual
+4B35,oil quality sensor (Layer_QLT),manual
+4B36,oil quality sensor (Layer_QLT),manual
+4B37,oil quality sensor (Layer_QLT),manual
+4B38,oil quality sensor (Layer_QLT),manual
+4B3A,"Nitrogen oxide sensor downstream of SCR catalytic converter, short circuit to ground",ista
+4B3B,"Nitrogen oxide sensor downstream of SCR catalytic converter, short circuit to B+",ista
+4B3C,"message (RQ_MSA_FN, 0x5F8)",manual
+4B3D,"message (RQ_MSA_FN, 0x5F8)",manual
+4B80,"rail pressure plausibility, quantity controlled (nv)",manual
+4B81,"Exhaust-gas recirculation-rate control, control deviation",ista
+4B82,"Exhaust-gas recirculation-rate control, control deviation",ista
+4B83,"Message (REFUEL QUANTITY, 0x311)",ista
+4BA0,"intake air temperature sensor, signal",manual
+4BA1,"intake air temperature sensor, signal",manual
+4BA2,"Injector, cylinder 2, injector-rate adjustment",ista
+4BA3,"Injector, cylinder 6, injector-rate adjustment",ista
+4BB0,supply voltage air mass meter,manual
+4BB1,supply voltage air mass meter,manual
+4BB2,"NOx sensor before DeNOx cat., plausibility NOx",ista
+4BB3,"NOx sensor before DeNOx cat., plausibility NOx",ista
+4BB5,air mass meter,manual
+4BB6,air mass meter,manual
+4BB7,air mass meter,manual
+4BBA,Particulate filter system,ista
+4BBB,fuel level,manual
+4BBC,"NOx sensor after DeNOx cat., plausibility NOx",ista
+4BBD,"NOx sensor after DeNOx cat., plausibility NOx",ista
+4BC0,air mass meter,manual
+4BC1,air mass meter,manual
+4BC2,air mass meter,manual
+4BC3,"Exhaust-gas temperature controller, plausibility",ista
+4BC5,intake air temperature sensor (reference signal for air mass meter),manual
+4BC6,intake air temperature sensor (reference signal for air mass meter),manual
+4BC7,intake air temperature sensor (reference signal for air mass meter),manual
+4BC8,"Exhaust-gas temperature controller, plausibility",ista
+4BD0,"Exhaust gas temperature sensor after exhaust gas recirculation cooler, range",ista
+4BD1,"Exhaust gas temperature sensor after exhaust gas recirculation cooler, range",ista
+4BD2,torque request ARS,manual
+4BD3,Mixture quality inadequate,ista
+4BE0,"message (GEARBX_DATA, 0xBA)",manual
+4BE1,"message (GEARBX_DATA, 0xBA)",manual
+4BE2,"message (GEARBX_DATA, 0xBA)",manual
+4BE3,"message (GEARBX_DATA, 0xBA)",manual
+4BE5,"message (GEARBX_DATA2, 0x1A2)",manual
+4BE6,"message (GEARBX_DATA2, 0x1A2)",manual
+4BE7,"message (GEARBX_DATA2, 0x1A2)",manual
+4BE8,"message (GEARBX_DATA2, 0x1A2)",manual
+4BF0,"Nitrogen oxide sensor after SCR catalytic converter, NOx signal",ista
+4BF1,"Nitrogen oxide sensor downstream of SCR catalytic converter, supply voltage",ista
+4BF2,"message (HEAT_AC, 0x1B5)",manual
+4BF3,"message (HEAT_AC, 0x1B5)",manual
+4BF5,"Nitrogen oxide sensor before SCR catalytic converter, NOx signal",ista
+4BF6,"Nitrogen oxide sensor upstream of SCR catalytic converter, supply voltage",ista
+4BF7,"message (MILEAGE_RANGE, 0x330)",manual
+4BF8,"message (MILEAGE_RANGE, 0x330)",manual
+4C00,"message (OP_CRCTLACC, 0x194)",manual
+4C01,"message (OP_CRCTLACC, 0x194)",manual
+4C02,"message (OP_CRCTLACC, 0x194)",manual
+4C03,"message (OP_CRCTLACC, 0x194)",manual
+4C12,"message (STAT_DSC, 0x19E)",manual
+4C13,"message (STAT_DSC, 0x19E)",manual
+4C15,"message (TERMINAL, 0x130)",manual
+4C16,"message (TERMINAL, 0x130)",manual
+4C17,"message (TERMINAL, 0x130)",manual
+4C18,"message (TERMINAL, 0x130)",manual
+4C20,"message (TORQUE_DSC, 0xB6)",manual
+4C21,"message (TORQUE_DSC, 0xB6)",manual
+4C22,"message (TORQUE_DSC, 0xB6)",manual
+4C23,"message (TORQUE_DSC, 0xB6)",manual
+4C25,"Exhaust-gas recirculation controller, position sensor, range",ista
+4C26,"Low-pressure exhaust-gas recirculation controller, position sensor, range",ista
+4C27,"message (VELOCITY, 0x1A0)",manual
+4C28,"message (VELOCITY, 0x1A0)",manual
+4C4A,"additive system, status",manual
+4C4C,Reducing agent pressure line heater,ista
+4C4D,"Reducing-agent repumping unit, activation",ista
+4C5A,"Charge-air temperature sensor, plausibility",ista
+4C5B,"Ambient temperature sensor, plausibility",ista
+4C5C,"message (REFUELING_VOLUME, 0x311)",manual
+4C5D,"message (REFUELING_VOLUME, 0x311)",manual
+4C6A,additive pump,manual
+4C6B,"Exhaust-gas temperature controller, control deviation",ista
+4C6C,"Exhaust-gas temperature controller, control deviation",ista
+4C6D,"Exhaust-gas temperature controller, control deviation",ista
+4C7A,LIN bus,manual
+4C7B,"Reducing-agent metering valve, activation",ista
+4C7C,"Reducing-agent metering valve, activation",ista
+4C7D,"Temperature sensors, plausibility",ista
+4C8A,LIN bus,manual
+4C8B,"Exhaust backpressure before turbocharger, plausibility",ista
+4C8C,"Exhaust backpressure before turbocharger, plausibility",ista
+4C9A,additive tank level,manual
+4C9B,"Message (driver detection, 0x2F1)",ista
+4C9C,"Message (driver detection, 0x2F1)",ista
+4DEA,maximum additive quantity,manual
+4DEB,Smooth-running regulator,ista
+4DEC,"Idle speed, plausibility",ista
+4DED,"Idle speed, plausibility",ista
+4DF0,"message (TORQUE_GEARBX, 0xB5)",manual
+4DF1,"message (TORQUE_GEARBX, 0xB5)",manual
+4DF2,"message (TORQUE_GEARBX, 0xB5)",manual
+4DF3,"message (TORQUE_GEARBX, 0xB5)",manual
+4DFA,oil consumption,manual
+4DFB,Engine switch-off time,ista
+4DFC,"Message (SSM_Reply, 0xE8)",ista
+4DFD,"Message (SSM_Reply, 0xE8)",ista
