@@ -445,3 +445,63 @@ def test_group_disable_context_op(app):
     a._group_disable(row, str(idx))
     assert "already hidden" in a.status_var.get()
     assert a.work[st] == 0   # no double-count, no change
+
+
+def test_batch_button_exists(app):
+    a, gui, root = app
+    btns = [w for w in a.bottom.winfo_children() if isinstance(w, tk.ttk.Button)]
+    assert any(b.cget("text") == "Batch delete from list…" for b in btns)
+
+
+def test_batch_delete_from_list(app, tmp_path, monkeypatch):
+    """Audit C4: pick a list file, preview, apply — work changes for exactly
+    those codes, undo recorded, status reports the count."""
+    a, gui, root = app
+    src = tmp_path / "s.bin"
+    src.write_bytes(STOCK.read_bytes())
+    a._load(str(src))
+    dense, main = gui.scan(a.work)
+    v_dense = next(v for v, o in dense.items() if a.work[gui.status_for(o)])
+    v_main = next(iter(main))
+    lst = tmp_path / "codes.txt"
+    lst.write_text(f"{v_dense:04X}\n{v_main:04X}\n")
+    monkeypatch.setattr(gui.filedialog, "askopenfilename", lambda **k: str(lst))
+    asked = {}
+
+    def askyesno(title, msg, **k):
+        asked["msg"] = msg
+        return True
+
+    monkeypatch.setattr(gui.messagebox, "askyesno", askyesno)
+    a._batch_delete()
+    assert a.work[gui.status_for(dense[v_dense])] == 0
+    assert all(a.work[o] == 0 and a.work[o + 1] == 0 for o in main[v_main])
+    assert a.undo
+    assert "changed" in a.status_var.get()
+    assert "1 dense" in asked["msg"] and "1 main" in asked["msg"]
+
+
+def test_batch_delete_cancel_changes_nothing(app, tmp_path, monkeypatch):
+    a, gui, root = app
+    src = tmp_path / "s.bin"
+    src.write_bytes(STOCK.read_bytes())
+    a._load(str(src))
+    lst = tmp_path / "codes.txt"
+    lst.write_text("4159\n")
+    monkeypatch.setattr(gui.filedialog, "askopenfilename", lambda **k: str(lst))
+    monkeypatch.setattr(gui.messagebox, "askyesno", lambda t, m, **k: False)
+    before = bytes(a.work)
+    a._batch_delete()
+    assert bytes(a.work) == before and a.undo == {}
+    assert "cancelled" in a.status_var.get()
+
+
+def test_batch_delete_missing_list_reports(app, monkeypatch):
+    a, gui, root = app
+    a._load(str(STOCK))
+    monkeypatch.setattr(gui.filedialog, "askopenfilename",
+                        lambda **k: "/nonexistent/x.txt")
+    errors = []
+    monkeypatch.setattr(gui.messagebox, "showerror", lambda t, m: errors.append(m))
+    a._batch_delete()
+    assert errors and "Cannot read" in errors[0]
