@@ -107,7 +107,17 @@ def load_codes(list_file, extra):
     '#' starts a comment."""
     codes = []
     if list_file:
-        for line in open(list_file):
+        try:
+            with open(list_file, encoding="utf-8") as f:
+                lines = f.readlines()
+        except OSError as e:                       # missing/unreadable file
+            print(f"Cannot read list file {list_file}: {e}", file=sys.stderr)
+            sys.exit(2)
+        except UnicodeDecodeError as e:            # non-UTF8 list bytes
+            print(f"List file {list_file} is not valid UTF-8: {e}",
+                  file=sys.stderr)
+            sys.exit(2)
+        for line in lines:
             line = line.split('#')[0].strip()
             if not line:
                 continue

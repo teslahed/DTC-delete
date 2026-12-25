@@ -100,6 +100,16 @@ def test_refuses_non_edc_input(tmp_path: Path):
     assert "no codes in the DTC regions" in result.stderr
 
 
+def test_missing_list_file_exits_2(tmp_path: Path):
+    """Review #4: --list on a missing file must exit 2 with a message,
+    not an unhandled FileNotFoundError traceback."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    result = run(str(bin_path), str(tmp_path / "out.bin"),
+                 "--list", str(tmp_path / "nope.txt"))
+    assert result.returncode == 2
+    assert "Cannot read list file" in result.stderr
+
+
 def test_deletes_and_dedupes(tmp_path: Path):
     bin_path = make_bin(tmp_path / "in.bin")
     out = tmp_path / "out.bin"
