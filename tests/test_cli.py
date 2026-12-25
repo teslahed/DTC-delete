@@ -110,6 +110,27 @@ def test_missing_list_file_exits_2(tmp_path: Path):
     assert "Cannot read list file" in result.stderr
 
 
+def test_refuses_existing_output(tmp_path: Path):
+    """Nit 17: an existing output file must not be silently overwritten."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    out = tmp_path / "out.bin"
+    out.write_bytes(b"existing")
+    result = run(str(bin_path), str(out), "4159")
+    assert result.returncode == 2
+    assert "Refusing to overwrite existing file" in result.stderr
+    assert out.read_bytes() == b"existing"
+
+
+def test_force_overwrites_output(tmp_path: Path):
+    """--force is the deliberate escape hatch for re-running a delete."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    out = tmp_path / "out.bin"
+    out.write_bytes(b"existing")
+    result = run(str(bin_path), str(out), "4159", "--force")
+    assert result.returncode == 0
+    assert out.read_bytes() != b"existing"
+
+
 def test_deletes_and_dedupes(tmp_path: Path):
     bin_path = make_bin(tmp_path / "in.bin")
     out = tmp_path / "out.bin"

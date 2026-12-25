@@ -21,6 +21,7 @@ Usage:
     python3 dtc_delete.py input.bin output.bin --list codes.txt
     python3 dtc_delete.py input.bin output.bin --list codes.txt --dry-run
 
+Output must be a NEW file; --force allows overwriting an existing output.
 CODE is a 4-hex-digit DTC value, e.g. 4159, 0402.
 """
 
@@ -133,6 +134,8 @@ def main():
     argv = sys.argv[1:]
     dry = "--dry-run" in argv
     argv = [a for a in argv if a != "--dry-run"]
+    force = "--force" in argv
+    argv = [a for a in argv if a != "--force"]
 
     list_file = None
     if "--list" in argv:
@@ -149,15 +152,24 @@ def main():
 
     in_path, out_path = argv[0], argv[1]
 
-    # Never overwrite the input, never touch a baseline bin.
-    if os.path.realpath(out_path) == os.path.realpath(in_path):
+    # Never overwrite the input, never touch a baseline bin. normcase on both
+    # sides so Windows case differences cannot slip a guard (nit 14).
+    def _norm(p):
+        return os.path.normcase(os.path.realpath(p))
+
+    if _norm(out_path) == _norm(in_path):
         print(f"Refusing to overwrite the input file ({in_path}) — "
               f"choose a NEW output path.", file=sys.stderr)
         sys.exit(2)
-    baselines = {os.path.realpath(os.path.join(HERE, b)) for b in BASELINES}
-    if os.path.realpath(out_path) in baselines:
+    baselines = {_norm(os.path.join(HERE, b)) for b in BASELINES}
+    if _norm(out_path) in baselines:
         print(f"Refusing baseline target ({out_path}) — stock.bin and the "
               f"reference bins are never written.", file=sys.stderr)
+        sys.exit(2)
+    # Nit 17: the tool only ever writes to a NEW file; --force overrides.
+    if os.path.exists(out_path) and not force:
+        print(f"Refusing to overwrite existing file ({out_path}) — choose a "
+              f"NEW output path, or pass --force.", file=sys.stderr)
         sys.exit(2)
 
     extra = argv[2:]
