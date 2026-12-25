@@ -652,11 +652,14 @@ class App:
         self.status_var.set(base)
 
     def restore_stock(self):
-        """Dense: drop the session undo, then enable from the stock byte.
-        Main: stock.bin carries no per-row metadata, so 'restore' copies the
-        stock's 2 bytes at the SAME offsets when nonzero (brief-mandated); if
-        the loaded bin differs from stock there, this is not a true
-        original-value restore. Unavailable when stock is zero there."""
+        """Dense: apply the stock status byte. Main: stock.bin carries no
+        per-row metadata, so 'restore' copies the stock's 2 bytes at the
+        SAME offsets when nonzero (brief-mandated); if the loaded bin differs
+        from stock there, this is not a true original-value restore.
+        Unavailable when stock is zero there. Session undo entries are KEPT,
+        so Undo all still recovers the original bytes (which may differ from
+        stock) — review #5: the old code popped them and destroyed the only
+        copy of the original."""
         if not self.work:
             self.status_var.set("open a file first")
             return
@@ -665,8 +668,13 @@ class App:
         notes = []
         for kind, row, _ in rows:
             if kind == "dense":
-                self.undo.pop(row.status_off, None)
-                if toggle_dense(self.work, row, self.stock, self.undo, True):
+                st = row.status_off
+                sv = self.stock[st]
+                if sv:
+                    # Direct write, NOT toggle_dense(..., True): enable
+                    # prefers the undo value, restore-stock must prefer the
+                    # stock byte. The undo entry stays for Undo all.
+                    self.work[st] = sv
                     notes.append(self._group_note(row, "restored from stock"))
                 else:
                     fails.append("stock has no value — dense restore unavailable")
@@ -677,8 +685,6 @@ class App:
                     if v:
                         self.work[o] = v >> 8
                         self.work[o + 1] = v & 0xFF
-                        self.undo.pop(o, None)
-                        self.undo.pop(o + 1, None)
                         hit = True
                 if not hit:
                     fails.append("stock has no value at these offsets — main "

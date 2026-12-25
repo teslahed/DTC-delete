@@ -62,6 +62,43 @@ def test_undo_all_button_reverts_session(app):
     a._undo_all()
     assert a.undo == {} and a.work[row.status_off] == 0x06
 
+def test_restore_stock_keeps_undo_recoverable(app, tmp_path):
+    """Review #5: restore-from-stock must not destroy the only copy of the
+    original byte — Undo all must still recover it (dense and main)."""
+    a, gui, root = app
+    src = tmp_path / "s.bin"
+    src.write_bytes(STOCK.read_bytes())
+    a._load(str(src))
+
+    # dense: a status byte with a nonzero stock value
+    idx = next(i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off])
+    st = a.rows["dense"][idx].status_off
+    a.work[st] = 0x7F                      # a non-stock original
+    a.undo[st] = 0x7F
+    a.dense_tree.selection_set(str(idx))
+    a.active = "dense"
+    a.restore_stock()
+    assert a.work[st] == a.stock[st]       # stock value applied
+    assert a.undo.get(st) == 0x7F          # original still recoverable
+    a._undo_all()
+    assert a.work[st] == 0x7F              # Undo all brings it back
+
+    # main: same contract for the 2-byte code
+    midx = next(i for i, r in enumerate(a.rows["main"]) if gui.u16(a.stock, r.off))
+    o = a.rows["main"][midx].offs[0]
+    a.work[o] = 0xAB
+    a.work[o + 1] = 0xCD
+    a.undo[o] = 0x01
+    a.undo[o + 1] = 0x02
+    a.main_tree.selection_set(str(midx))
+    a.active = "main"
+    a.restore_stock()
+    assert gui.u16(a.work, o) == gui.u16(a.stock, o)
+    assert a.undo[o] == 0x01 and a.undo[o + 1] == 0x02
+    a._undo_all()
+    assert a.work[o] == 0x01 and a.work[o + 1] == 0x02
+
+
 def test_context_entries_and_copy(app):
     a, gui, root = app
     a._load(str(STOCK))
