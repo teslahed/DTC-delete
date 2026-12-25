@@ -80,6 +80,26 @@ def test_missing_list_argument_is_friendly(tmp_path: Path):
     assert "--list" in result.stderr
 
 
+def test_refuses_short_input(tmp_path: Path):
+    """Review #2: a short file must be refused before scan() touches u16
+    (today: raw IndexError traceback)."""
+    inp = tmp_path / "short.bin"
+    inp.write_bytes(b"\x00" * 100)
+    result = run(str(inp), str(tmp_path / "out.bin"), "4159")
+    assert result.returncode == 2
+    assert "smaller than the DTC regions" in result.stderr
+
+
+def test_refuses_non_edc_input(tmp_path: Path):
+    """Review #2: right size but empty DTC regions -> meaningless output
+    must be refused, not processed silently."""
+    inp = tmp_path / "empty.bin"
+    inp.write_bytes(b"\x00" * (STAT_HI + 1))
+    result = run(str(inp), str(tmp_path / "out.bin"), "4159")
+    assert result.returncode == 2
+    assert "no codes in the DTC regions" in result.stderr
+
+
 def test_deletes_and_dedupes(tmp_path: Path):
     bin_path = make_bin(tmp_path / "in.bin")
     out = tmp_path / "out.bin"

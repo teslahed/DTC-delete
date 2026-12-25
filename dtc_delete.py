@@ -162,6 +162,19 @@ def main():
     with open(in_path, "rb") as f:
         data = bytearray(f.read())
 
+    # Same gate as the GUI open path (review #2): refuse before scan() can
+    # index out of range, and refuse files with no codes in the DTC regions
+    # (right size but meaningless would silently produce nonsense output).
+    if len(data) < STAT_HI:
+        print(f"{in_path} is smaller than the DTC regions "
+              f"({len(data)} < {STAT_HI} bytes) — not a valid flash dump.",
+              file=sys.stderr)
+        sys.exit(2)
+    if not any(u16(data, o) for o in range(CODE_LO, CODE_HI, 2)):
+        print(f"{in_path} has no codes in the DTC regions — not a valid "
+              f"EDC16 dump.", file=sys.stderr)
+        sys.exit(2)
+
     ok = skipped = dups = 0
     seen = set()
     for code in codes:
