@@ -298,3 +298,46 @@ def test_note_dialog_saves_sidecar(app, tmp_path, monkeypatch):
     a._note("dense", row, "0")
     assert a.notes[row.code] == "checked"
     assert gui.load_notes(gui.notes_path(str(src)))[row.code] == "checked"
+
+
+def test_load_directory_is_friendly(app, tmp_path, monkeypatch):
+    """Review #6: a directory path raises IsADirectoryError on read — must
+    become a messagebox, not a Tk traceback; no half-loaded session."""
+    a, gui, root = app
+    errors = []
+    monkeypatch.setattr(gui.messagebox, "showerror",
+                        lambda t, m: errors.append((t, m)))
+    a._load(str(tmp_path))          # a directory, not a file
+    assert errors
+    assert a.data is None           # nothing half-loaded
+
+
+def test_set_compare_directory_is_friendly(app, tmp_path, monkeypatch):
+    """Review #6: same for the compare file picker path."""
+    a, gui, root = app
+    errors = []
+    monkeypatch.setattr(gui.messagebox, "showerror",
+                        lambda t, m: errors.append((t, m)))
+    a._set_compare(str(tmp_path))
+    assert errors
+    assert a.cmp_refs == []         # nothing half-added
+
+
+def test_note_sidecar_failure_is_friendly(app, tmp_path, monkeypatch):
+    """Review #6: an unwritable sidecar must not raise — the in-memory note
+    survives and the user is told it was not saved to disk."""
+    a, gui, root = app
+    src = tmp_path / "n.bin"
+    src.write_bytes(STOCK.read_bytes())
+    a._load(str(src))
+    row = a.rows["dense"][0]
+    Path(gui.notes_path(str(src))).mkdir()   # directory -> save raises
+    errors = []
+    monkeypatch.setattr(gui.messagebox, "showerror",
+                        lambda t, m: errors.append((t, m)))
+    monkeypatch.setattr(gui.simpledialog, "askstring",
+                        lambda *a_, **kw: "kept")
+    a._note("dense", row, "0")
+    assert a.notes[row.code] == "kept"       # in-memory note survives
+    assert errors                            # user told about the failure
+    assert "not saved" in a.status_var.get()

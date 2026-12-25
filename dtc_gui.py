@@ -485,8 +485,12 @@ class App:
             self._load(path)
 
     def _load(self, path):
-        with open(path, "rb") as f:
-            data = f.read()  # read-only: inputs are never written
+        try:
+            with open(path, "rb") as f:
+                data = f.read()  # read-only: inputs are never written
+        except OSError as e:  # review #6: friendly, no half-loaded session
+            messagebox.showerror("Cannot open", f"Cannot read {path}: {e}")
+            return
         if len(data) < STAT_HI:  # too small for the DTC regions: refuse before
             messagebox.showerror(  # touching state — no half-loaded session
                 "Bad file",
@@ -745,7 +749,10 @@ class App:
 
     def _note(self, kind, row, iid):
         """Ask for a note on this row's code; empty text removes it. Saved to
-        the sidecar immediately; the row refreshes to show the change."""
+        the sidecar immediately; the row refreshes to show the change. An
+        unwritable sidecar keeps the in-memory note (review #6) and says so.
+        Notes are keyed by code VALUE: a code present in both regions shares
+        one note (nit 11 — changing the key would orphan existing sidecars)."""
         note = simpledialog.askstring(
             "Note", f"Note for {row.code} (empty to remove):",
             initialvalue=self.notes.get(row.code, ""))
@@ -755,10 +762,18 @@ class App:
             self.notes[row.code] = note
         else:
             self.notes.pop(row.code, None)
-        save_notes(notes_path(self.in_path), self.notes)
+        saved = True
+        try:
+            save_notes(notes_path(self.in_path), self.notes)
+        except OSError as e:
+            saved = False
+            messagebox.showerror("Note not saved",
+                                 f"Sidecar write failed: {e} — the note is "
+                                 "kept in this session only.")
         self._refresh([(kind, row, iid)])
         self.status_var.set(f"note for {row.code}: "
-                            + (self.notes.get(row.code, "(removed)")))
+                            + (self.notes.get(row.code, "(removed)")
+                               if saved else "(kept in session, not saved)"))
 
     def _focus_search(self):
         self.search.focus_set()
@@ -828,8 +843,12 @@ class App:
             self._set_compare(path)
 
     def _set_compare(self, path):
-        with open(path, "rb") as f:
-            data = f.read()  # read-only
+        try:
+            with open(path, "rb") as f:
+                data = f.read()  # read-only
+        except OSError as e:  # review #6: friendly, nothing half-added
+            messagebox.showerror("Bad compare file", f"Cannot read {path}: {e}")
+            return
         if len(data) < STAT_HI:  # same gate as open: refuse before touching state
             messagebox.showerror(
                 "Bad compare file",
