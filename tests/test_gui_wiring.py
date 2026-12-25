@@ -505,3 +505,14 @@ def test_batch_delete_missing_list_reports(app, monkeypatch):
     monkeypatch.setattr(gui.messagebox, "showerror", lambda t, m: errors.append(m))
     a._batch_delete()
     assert errors and "Cannot read" in errors[0]
+
+
+def test_non_dtc_view_toggle(app):
+    """Audit C10: read-only view of the 194 dense slots outside the 934 list."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a._toggle_nondtc_view()
+    assert a.nondtc_frame.winfo_manager() == "pack"  # withdrawn root geometry
+    assert len(a.nondtc_tree.get_children()) == 194
+    a._toggle_nondtc_view()
+    assert a.nondtc_frame.winfo_manager() == ""

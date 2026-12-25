@@ -240,3 +240,15 @@ def test_plan_and_apply_batch_delete():
     assert all(work[o] == 0 and work[o + 1] == 0 for o in main[v_main])
     gui.restore_all(work, undo)
     assert bytes(work) == data
+
+
+def test_non_dtc_slots_counts_and_values():
+    """Audit C10: 1128 dense slots minus the 934 listed = 194 non-DTC slots,
+    values read from the data (read-only view material)."""
+    gui = load_gui()
+    data = STOCK.read_bytes()
+    slots = gui.non_dtc_slots(data)
+    assert len(slots) == 194
+    listed = {off for off, _ in gui._dense_list_codes()}
+    assert all(off not in listed for off, _ in slots)
+    assert all(val == gui.u16(data, off) for off, val in slots)

@@ -305,6 +305,14 @@ def status_view_rows(data):
     return rows
 
 
+def non_dtc_slots(data):
+    """(offset, value) for dense slots NOT in the 934-code list — 194 in
+    stock (1128 slots - 934 listed). Read-only view material (audit C10)."""
+    listed = {off for off, _ in _dense_list_codes()}
+    return [(o, u16(data, o)) for o in range(CODE_LO, CODE_HI, 2)
+            if o not in listed]
+
+
 def notes_path(p):
     """Sidecar path for per-code notes: <binfile>.notes.json beside the bin."""
     return p + ".notes.json"
@@ -413,6 +421,7 @@ class App:
         # tree disables its selected rows (search entry is untouched).
         self.root.bind("<Control-f>", lambda e: self._focus_search())
         ttk.Button(top, text="Status view", command=self._toggle_status_view).pack(side="left", padx=4)
+        ttk.Button(top, text="Non-DTC view", command=self._toggle_nondtc_view).pack(side="left", padx=4)
         ttk.Button(top, text="Compare with…", command=self.pick_compare).pack(side="right")
         ttk.Button(top, text="Export compare…", command=self._export_compare).pack(side="right")
         ttk.Button(top, text="Compare", command=self.run_compare).pack(side="right")
@@ -1096,6 +1105,29 @@ class App:
                 " ".join(f"{c:04X}" for c in codes)))
         self.status_frame.pack(side="top", fill="both", before=self.bottom)
         self.status_visible = True
+
+    def _toggle_nondtc_view(self):
+        """Show/hide a read-only view of the dense slots outside the 934-code
+        list (button: Non-DTC view). Values come from the working copy."""
+        if self.data is None:
+            self.status_var.set("open a file first")
+            return
+        if getattr(self, "nondtc_visible", False):
+            self.nondtc_frame.pack_forget()
+            self.nondtc_visible = False
+            return
+        if not hasattr(self, "nondtc_tree"):
+            self.nondtc_tree = self._make_table(
+                self.root, "Non-DTC dense slots (read-only)",
+                ("offset", "value"), (90, 70), wire=False)
+            self.nondtc_frame = self.nondtc_tree.master
+            self.nondtc_frame.pack_forget()
+        tree = self.nondtc_tree
+        tree.delete(*tree.get_children())
+        for off, val in non_dtc_slots(self.work):
+            tree.insert("", "end", values=(f"0x{off:05X}", f"0x{val:04X}"))
+        self.nondtc_frame.pack(side="top", fill="both", before=self.bottom)
+        self.nondtc_visible = True
 
     def _forget_sections(self):
         for sec in self.cmp_sections:
