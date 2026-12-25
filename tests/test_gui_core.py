@@ -178,6 +178,20 @@ def test_stock_dense_status_distribution_anchor():
     assert sum(1 for v in vals if v == 0) == 5
 
 
+def test_main_row_tags_pink_when_zeroed():
+    """User request: disabled MAIN rows recolor pink like dense rows.
+    Main disable zeroes every code occurrence; all-zero -> 'dis', else 'row'."""
+    gui = load_gui()
+    data = STOCK.read_bytes()
+    row = gui.build_main_rows(data)[0]
+    work = bytearray(data)
+    assert gui.main_row_tags(row, work) == ("row",)
+    for o in row.offs:
+        work[o] = 0
+        work[o + 1] = 0
+    assert gui.main_row_tags(row, work) == ("dis",)
+
+
 def test_dense_bands_alternate_per_visible_group():
     """Fix: the band must flip at every visible group boundary in panel
     order. Absolute status-byte parity collided for 81 adjacent visible-group

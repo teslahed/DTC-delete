@@ -126,6 +126,15 @@ def _dense_list_codes():
     return out
 
 
+def main_row_tags(row, work):
+    """Treeview tags for one main row: pink 'dis' when every occurrence of
+    the code is zeroed (disabled), else the plain 'row' color (matches the
+    dense panel's pink-for-disabled, user-requested 2026-12-25)."""
+    if all(work[o] == 0 and work[o + 1] == 0 for o in row.offs):
+        return ("dis",)
+    return ("row",)
+
+
 def dense_row_tags(row, work):
     """Treeview tags for one dense row: pink 'dis' when the status byte is
     cleared (disabled), else the alternating green band 'g0'/'g1' from the
@@ -452,6 +461,8 @@ class App:
         # cleared status byte = disabled row -> pink (user-decided, replaces
         # the green band so disabled rows stand out at a glance)
         self.dense_tree.tag_configure("dis", background="#f5d8e2")
+        # main panel: same pink for disabled (zeroed) rows (user-requested)
+        self.main_tree.tag_configure("dis", background="#f5d8e2")
         # right-click opens the row context menu (disable/enable/restore/copy)
         self.main_tree.bind("<Button-3>", lambda e: self._context_menu("main", e))
         self.dense_tree.bind("<Button-3>", lambda e: self._context_menu("dense", e))
@@ -628,7 +639,8 @@ class App:
                 if kind == "main":
                     if search_match(row.code, q, row.name):
                         tree.insert("", "end", iid=str(i),
-                                    values=self._main_vals(row), tags=("row",))
+                                    values=self._main_vals(row),
+                                    tags=main_row_tags(row, self.work))
                 else:
                     if (search_match(row.code, q, row.name)
                             or row.status_off in grp_hits):
@@ -660,7 +672,8 @@ class App:
                 # tags too: a toggle must recolor the row live (pink <-> band)
                 tree.item(iid, values=vals, tags=dense_row_tags(row, self.work))
             else:
-                tree.item(iid, values=vals)
+                # main rows recolor live too: pink when zeroed, else "row"
+                tree.item(iid, values=vals, tags=main_row_tags(row, self.work))
 
     def _refresh_all(self, rows):
         """Refresh the selected rows AND every visible dense row sharing

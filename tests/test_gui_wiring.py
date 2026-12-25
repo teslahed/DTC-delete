@@ -408,6 +408,19 @@ def test_note_sidecar_failure_is_friendly(app, tmp_path, monkeypatch):
     assert "not saved" in a.status_var.get()
 
 
+def test_disabled_main_row_recolors_pink(app):
+    """User request: MAIN panel matches dense — disabling recolors pink
+    live, enabling restores the plain row color."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.main_tree.selection_set("0")
+    a.active = "main"
+    a.disable()
+    assert a.main_tree.item("0", "tags") == ("dis",)
+    a.enable()
+    assert a.main_tree.item("0", "tags") == ("row",)
+
+
 def test_disabled_dense_row_recolors_pink(app):
     """Feature batch 2: disabling a dense row must recolor it live — pink
     'dis' tag replaces the green band; untouched rows keep their band."""
