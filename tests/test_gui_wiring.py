@@ -249,6 +249,38 @@ def test_save_refuses_ref_bins_path(app, monkeypatch):
     assert errors  # refused; the autouse fixture verifies REMAP untouched
 
 
+def test_forget_sections_destroys_frames(app, tmp_path):
+    """Review #7: pack_forget leaves every compare frame alive — repeated
+    compares leak widgets. _forget_sections must destroy them."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    ref = tmp_path / "ref.bin"
+    data = bytearray(STOCK.read_bytes())
+    data[gui.STAT_LO] ^= 0xFF
+    ref.write_bytes(bytes(data))
+    a._set_compare(str(ref))
+    a.run_compare()
+    frames = [s["frame"] for s in a.cmp_sections]
+    assert frames
+    a._forget_sections()
+    assert all(not f.winfo_exists() for f in frames)
+
+
+def test_remove_ref_matches_realpath(app, tmp_path):
+    """Nit 10: added via a symlink, removed via the real path — the string
+    compare misses, so the ref lingers. Must match on realpath."""
+    a, gui, root = app
+    real = tmp_path / "ref.bin"
+    real.write_bytes(STOCK.read_bytes())
+    link = tmp_path / "link.bin"
+    link.symlink_to(real)
+    a._load(str(STOCK))
+    a._set_compare(str(link))
+    assert len(a.cmp_refs) == 1
+    a._remove_ref(str(real))          # real path, not the symlink string
+    assert a.cmp_refs == []
+
+
 def test_duplicate_reference_ignored(app):
     a, gui, root = app
     a._load(str(STOCK))

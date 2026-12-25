@@ -899,8 +899,12 @@ class App:
             f"{len(self.cmp_rows)} diff(s) total")
 
     def _remove_ref(self, path):
-        """Drop one compare reference (section Remove button) and re-run."""
-        self.cmp_refs = [(p, d) for p, d in self.cmp_refs if p != path]
+        """Drop one compare reference (section Remove button) and re-run.
+        Match on realpath: the Remove button carries the added path, but a
+        symlink add vs real-path remove must still hit (nit 10)."""
+        keep = os.path.realpath(path)
+        self.cmp_refs = [(p, d) for p, d in self.cmp_refs
+                         if os.path.realpath(p) != keep]
         self.cmp_var.set(f"{len(self.cmp_refs)} reference(s)"
                          if self.cmp_refs else "")
         if self.cmp_refs and self.data is not None:
@@ -953,7 +957,7 @@ class App:
 
     def _forget_sections(self):
         for sec in self.cmp_sections:
-            sec["frame"].pack_forget()
+            sec["frame"].destroy()  # review #7: pack_forget leaked widgets
         self.cmp_sections = []
 
     def _reset_compare(self):
