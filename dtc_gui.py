@@ -136,12 +136,12 @@ def main_row_tags(row, work):
 
 
 def dense_row_tags(row, work):
-    """Treeview tags for one dense row: pink 'dis' when the status byte is
-    cleared (disabled), else the alternating green band 'g0'/'g1' from the
-    row's panel-order band (flips at every visible group boundary —
-    colors user-decided, 2026-12-25)."""
+    """Treeview tags for one dense row: disabled (status byte cleared) rows
+    get the alternating pink band 'd0'/'d1', enabled rows the alternating
+    green band 'g0'/'g1' — both from the row's panel-order band, flipping at
+    every visible group boundary (colors user-decided, 2026-12-25)."""
     if work[row.status_off] == 0:
-        return ("dis",)
+        return ("d0",) if row.band == 0 else ("d1",)
     return ("g0",) if row.band == 0 else ("g1",)
 
 
@@ -458,10 +458,11 @@ class App:
         # dense rows carry a band tag instead of the plain "row" tag.
         self.dense_tree.tag_configure("g0", background="#eaf3ea")
         self.dense_tree.tag_configure("g1", background="#d8e6d8")
-        # cleared status byte = disabled row -> pink (user-decided, replaces
-        # the green band so disabled rows stand out at a glance)
-        self.dense_tree.tag_configure("dis", background="#f5d8e2")
-        # main panel: same pink for disabled (zeroed) rows (user-requested)
+        # cleared status byte = disabled rows: two pink shades alternating
+        # per visible group, mirroring the green bands (user-decided)
+        self.dense_tree.tag_configure("d0", background="#f5d8e2")
+        self.dense_tree.tag_configure("d1", background="#e3c8d4")
+        # main panel: single pink for disabled (zeroed) rows (user-requested)
         self.main_tree.tag_configure("dis", background="#f5d8e2")
         # right-click opens the row context menu (disable/enable/restore/copy)
         self.main_tree.bind("<Button-3>", lambda e: self._context_menu("main", e))

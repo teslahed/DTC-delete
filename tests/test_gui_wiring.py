@@ -430,7 +430,9 @@ def test_disabled_dense_row_recolors_pink(app):
     a.dense_tree.selection_set(str(idx))
     a.active = "dense"
     a.disable()
-    assert a.dense_tree.item(str(idx), "tags") == ("dis",)
+    tag = a.dense_tree.item(str(idx), "tags")[0]
+    assert tag in ("d0", "d1")
+    assert tag == ("d0", "d1")[a.rows["dense"][idx].band]
     other = next(i for i, r in enumerate(a.rows["dense"])
                  if i != idx and a.stock[r.status_off]
                  and r.status_off != a.rows["dense"][idx].status_off)

@@ -212,6 +212,28 @@ def test_dense_bands_alternate_per_visible_group():
     assert set(enabled) == {"g0", "g1"}
 
 
+def test_dense_pink_bands_alternate_per_group():
+    """User request: disabled dense rows get two alternating pink shades,
+    mirroring the green bands — adjacent disabled groups differ."""
+    gui = load_gui()
+    data = STOCK.read_bytes()
+    rows = gui.build_dense_rows(data)
+    work = bytearray(data)
+    offs = []
+    for r in rows:
+        if r.status_off not in offs:
+            offs.append(r.status_off)
+        if len(offs) == 2:
+            break
+    work[offs[0]] = 0
+    work[offs[1]] = 0
+    a = next(r for r in rows if r.status_off == offs[0])
+    b = next(r for r in rows if r.status_off == offs[1])
+    ta, tb = gui.dense_row_tags(a, work)[0], gui.dense_row_tags(b, work)[0]
+    assert ta in ("d0", "d1") and tb in ("d0", "d1")
+    assert ta != tb
+
+
 def test_dense_row_tags_pink_when_disabled():
     """Feature batch 2 (user decision): cleared status byte -> pink 'dis'
     tag; enabled rows keep the alternating green band tags."""
@@ -221,7 +243,7 @@ def test_dense_row_tags_pink_when_disabled():
     row = rows[0]   # any row; synthesize both states on its status byte
     work = bytearray(data)
     work[row.status_off] = 0
-    assert gui.dense_row_tags(row, work) == ("dis",)
+    assert gui.dense_row_tags(row, work) == (("d0",) if row.band == 0 else ("d1",))
     work[row.status_off] = 0x06
     assert gui.dense_row_tags(row, work)[0] in ("g0", "g1")
     # bands alternate per visible group, so a row from a different group
