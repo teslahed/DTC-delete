@@ -131,6 +131,29 @@ def test_force_overwrites_output(tmp_path: Path):
     assert out.read_bytes() != b"existing"
 
 
+def test_already_disabled_dense_is_noop(tmp_path: Path):
+    """Review #3: deleting an already-hidden dense code must report NOOP
+    and not count as a delete (GUI toggle_dense returns False for the same
+    case — the two tools must agree)."""
+    bin_path = make_bin(tmp_path / "in.bin")      # 4159 status 0x06
+    out1 = tmp_path / "out1.bin"
+    r1 = run(str(bin_path), str(out1), "4159")
+    assert r1.returncode == 0
+    assert "DENSE" in r1.stdout
+    assert "1 deleted" in r1.stdout
+    out2 = tmp_path / "out2.bin"
+    r2 = run(str(out1), str(out2), "4159")        # re-run on the output
+    assert r2.returncode == 0
+    assert "NOOP" in r2.stdout
+    assert "already 0x00" in r2.stdout
+    assert "0 deleted" in r2.stdout
+    # dry run on the already-hidden code: nothing "would delete"
+    r3 = run(str(out1), str(tmp_path / "out3.bin"), "4159", "--dry-run")
+    assert r3.returncode == 0
+    assert "NOOP" in r3.stdout
+    assert "0 would delete" in r3.stdout
+
+
 def test_deletes_and_dedupes(tmp_path: Path):
     bin_path = make_bin(tmp_path / "in.bin")
     out = tmp_path / "out.bin"

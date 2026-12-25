@@ -84,7 +84,12 @@ def delete(data, code, dry=False):
         st = status_for(off)
         grp = group_codes(data, off)
         cur = data[st]
-        if not dry and cur:
+        if cur == 0:
+            # Already hidden — a no-op, not a delete (GUI toggle_dense
+            # returns False for the same case; the tools must agree).
+            return ("noop", f"{v:04X} @{off:05X}  status 0x{st:05X} "
+                            f"already 0x00 — nothing to clear")
+        if not dry:
             data[st] = 0
         return ("dense", f"{v:04X} @{off:05X}  status 0x{st:05X} "
                          f"0x{cur:02X}->0x00  hides group "
@@ -208,6 +213,9 @@ def main():
         action, detail = delete(data, code, dry=dry)
         if action is None:
             print(f"  SKIP  {detail}")
+            skipped += 1
+        elif action == "noop":
+            print(f"  NOOP  {detail}")
             skipped += 1
         else:
             print(f"  {action.upper():5} {detail}")
