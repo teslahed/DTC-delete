@@ -178,6 +178,26 @@ def test_stock_dense_status_distribution_anchor():
     assert sum(1 for v in vals if v == 0) == 5
 
 
+def test_dense_bands_alternate_per_visible_group():
+    """Fix: the band must flip at every visible group boundary in panel
+    order. Absolute status-byte parity collided for 81 adjacent visible-group
+    pairs (48 of 282 status bytes have no listed codes), so bands did not
+    correspond to DTC groups — disabling one exposed the mismatch."""
+    gui = load_gui()
+    data = STOCK.read_bytes()
+    rows = gui.build_dense_rows(data)
+    work = bytearray(data)
+    tags = [gui.dense_row_tags(r, work)[0] for r in rows]
+    for i, (r_a, r_b) in enumerate(zip(rows, rows[1:])):
+        if r_a.status_off == r_b.status_off:
+            assert tags[i] == tags[i + 1]    # one group -> one tag
+        elif data[r_a.status_off] and data[r_b.status_off]:
+            assert tags[i] != tags[i + 1]    # adjacent enabled groups: band flips
+    enabled = [t for r, t in zip(rows, tags) if data[r.status_off]]
+    assert len(enabled) > 900
+    assert set(enabled) == {"g0", "g1"}
+
+
 def test_dense_row_tags_pink_when_disabled():
     """Feature batch 2 (user decision): cleared status byte -> pink 'dis'
     tag; enabled rows keep the alternating green band tags."""
@@ -190,9 +210,9 @@ def test_dense_row_tags_pink_when_disabled():
     assert gui.dense_row_tags(row, work) == ("dis",)
     work[row.status_off] = 0x06
     assert gui.dense_row_tags(row, work)[0] in ("g0", "g1")
-    # bands alternate by status-byte parity so group boundaries stay visible
-    other = next(r for r in rows
-                 if (r.status_off - gui.STAT_LO) % 2 != (row.status_off - gui.STAT_LO) % 2)
+    # bands alternate per visible group, so a row from a different group
+    # always gets the other band
+    other = next(r for r in rows[1:] if r.status_off != row.status_off)
     work[other.status_off] = 0x06
     assert gui.dense_row_tags(other, work)[0] != gui.dense_row_tags(row, work)[0]
 

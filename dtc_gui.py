@@ -71,6 +71,9 @@ class Row:
     offs: list = field(default_factory=list)  # every occurrence (main codes may repeat)
     group_head: str = ""   # dense only: first nonzero code of the status-byte
                            # group ("----" if the whole group is zero)
+    band: int = 0          # dense only: 0/1 alternating per visible group in
+                           # panel order (48 of 282 status bytes have no listed
+                           # codes, so absolute parity would collide)
 
 
 def build_main_rows(data):
@@ -94,12 +97,16 @@ def build_dense_rows(data):
     934-code basis, NOT all 1128 dense slots). disabled = status byte == 0."""
     names = load_names()
     rows = []
+    last_st, seq = None, -1
     for off, code in _dense_list_codes():
         st = status_for(off)
+        if st != last_st:      # new visible group -> flip the band
+            seq += 1
+            last_st = st
         grp = [v for v in group_codes(data, off) if v]
         rows.append(Row(code=code, off=off, status_off=st,
                         name=names.get(code, ""), disabled=(data[st] == 0),
-                        kind="dense",
+                        kind="dense", band=seq % 2,
                         group_head=f"{grp[0]:04X}" if grp else "----"))
     return rows
 
@@ -121,11 +128,12 @@ def _dense_list_codes():
 
 def dense_row_tags(row, work):
     """Treeview tags for one dense row: pink 'dis' when the status byte is
-    cleared (disabled), else the alternating green band 'g0'/'g1' that marks
-    4-slot group boundaries (colors user-decided, 2026-12-25)."""
+    cleared (disabled), else the alternating green band 'g0'/'g1' from the
+    row's panel-order band (flips at every visible group boundary —
+    colors user-decided, 2026-12-25)."""
     if work[row.status_off] == 0:
         return ("dis",)
-    return ("g0",) if (row.status_off - STAT_LO) % 2 == 0 else ("g1",)
+    return ("g0",) if row.band == 0 else ("g1",)
 
 
 def toggle_main(b, row, undo, enable):
