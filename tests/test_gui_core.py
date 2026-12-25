@@ -35,8 +35,9 @@ def test_toggle_dense_enable_falls_back_to_stock_never_invents():
     gui = load_gui()
     stock_bytes = STOCK.read_bytes()
     data = bytearray(stock_bytes)
-    # stock.bin's dense status bytes are all zero (verified 2026-12-25),
-    # so synthesize one enabled row to make the round-trip testable.
+    # stock.bin's dense status bytes are mostly NONZERO (277/282 measured
+    # 2026-12-25 — see the distribution anchor below); the synthesis keeps
+    # this round-trip deterministic regardless of which slot is enabled.
     row = gui.build_dense_rows(data)[0]
     data[row.status_off] = 0x06
     row = next(r for r in gui.build_dense_rows(data)
@@ -162,3 +163,14 @@ def test_notes_round_trip_and_recovery(tmp_path):
     assert gui.load_notes(str(p) + ".notes.json") == {}    # corrupt -> empty
     gui.save_notes(str(p) + ".notes.json", {"4159": "removed for DPF delete"})
     assert gui.load_notes(str(p) + ".notes.json") == {"4159": "removed for DPF delete"}
+
+
+def test_stock_dense_status_distribution_anchor():
+    """Measured 2026-12-25: 277 nonzero / 5 zero across all 282 dense status
+    bytes. Refutes the old 'stock statuses are all zero' claim (review #8)."""
+    gui = load_gui()
+    data = STOCK.read_bytes()
+    vals = [data[o] for o in range(gui.STAT_LO, gui.STAT_HI)]
+    assert len(vals) == 282
+    assert sum(1 for v in vals if v) == 277
+    assert sum(1 for v in vals if v == 0) == 5
