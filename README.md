@@ -53,7 +53,10 @@ python3 dtc_delete.py input.bin output.bin --list editable_dtc_list.txt --dry-ru
 
 Codes not present in either region are reported `SKIP` and never written.
 `--list` lines are parsed from the end: the first 4-hex-digit token is the
-code (names/type may precede it; `#` starts a comment).
+code (names/type may precede it; `#` starts a comment). Files too small for
+the DTC regions or with no codes in them are refused (exit 2). The output
+must be a NEW file — an existing output is refused unless `--force` is
+passed. Deleting an already-hidden dense code reports `NOOP`, not a delete.
 
 Helper: `find_dtcs.py input.bin CODE...` finds *every* occurrence of a 2-byte
 code anywhere in the file with hex context (useful for confirming table entries
@@ -72,11 +75,13 @@ panel, the 4-slot groups that share one status byte are made obvious: a
 `group` column shows each group's head code, alternating background bands mark
 group boundaries, and a search for one code shows its whole group.
 **Compare with…** stacks one labelled section per reference bin (add several,
-remove individually), and **Export compare…** writes the diff table to CSV.
-**Status view** shows all 282 dense status bytes read-only with their group
-codes. **Undo all** discards the whole session; per-change undo still works
-via the undo dict. A persistent red banner warns that checksums are NOT
-recomputed. Disable/enable messages name the affected group (e.g.
+remove individually), and **Export compare…** writes the diff table to CSV —
+save and export are both guarded: never the input, stock, reference bins, or
+an opened compare reference. **Status view** shows all 282 dense status bytes
+read-only with their group codes, reflecting session edits. **Restore from
+stock** applies the stock byte and keeps the undo entry, so **Undo all** still
+recovers the original bytes. A persistent red banner warns that checksums are
+NOT recomputed. Disable/enable messages name the affected group (e.g.
 `4159 → group 4154/4159/415E/415F hidden`) and sibling rows refresh
 immediately. Saving only writes a new file: the input path, `stock.bin`, and
 every compare reference are always refused. The checksum caveat below still
