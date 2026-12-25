@@ -125,6 +125,20 @@ def test_name_query_pulls_group_siblings():
     assert sum(1 for r in rows if r.status_off == hit.status_off) == 4
 
 
+def test_main_rows_carry_names():
+    gui = load_gui()
+    rows = gui.build_main_rows(STOCK.read_bytes())
+    named = {r.code: r.name for r in rows if r.name}
+    # 63 of 64 main codes named from the puppy DTC dictionary (BMW sections
+    # for manufacturer codes, generic section for standard SAE codes)
+    assert len(named) >= 60
+    assert named.get("1251") == \
+        "Charge-air pressure actuator Activation: Short circuit to positive"
+    assert named.get("0192") == 'Fuel rail pressure sensor "A" circuit low'
+    assert named.get("3000") == "DME: Vehicle speed, plausibility"  # ista wins
+    assert named.get("1490", "") == ""   # no source covers it — stays blank
+
+
 def test_checksum_warning_constant():
     gui = load_gui()
     assert "checksums not recomputed" in gui.CHECKSUM_WARNING.lower()

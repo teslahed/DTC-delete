@@ -112,7 +112,7 @@ the real PNG is missing).
 | `tools/make_icons.py` | builds `assets/icon.ico` from `assets/icon.png` (stdlib only); generates a default PNG until the real icon arrives |
 | `tests/test_launcher.py` | launcher tests (Linux-only; pytest via `pytest.ini` → `tests/`) |
 | `find_dtcs.py` | occurrence finder with context |
-| `dtc_names.csv` | name snapshot: `code,name,source` — 727/998 named (520 manual car-verified, 207 ISTA; ISTA code prefixes stripped) |
+| `dtc_names.csv` | name snapshot: `code,name,source` — 789/998 named (520 manual car-verified, 207 ISTA, 62 MyPuppyD dictionary; ISTA code prefixes stripped) |
 | `dense_cluster_dtc_list.txt` | 934 chassis DTCs: `name  offset CODE signal|electrical`, grouped by high byte; also the report's 934-code basis |
 | `editable_dtc_list.txt` | 998 codes (64 main + 934 dense), names prepended |
 | `dtc_report.txt` | presence/deletion report of all bins vs `stock.bin`, named cleared groups |
@@ -140,10 +140,13 @@ the real PNG is missing).
 - Group-level clearing hides all 4 codes sharing a status byte.
 - sved is a full tune, not a pure stock+DTC-edit baseline — compare only its
   DTC regions.
-- 271 of 998 codes are unnamed (all 64 main P-codes included); names blank.
+- 209 of 998 codes are unnamed; of the 64 main P-codes only 1490 is unnamed.
+  Names blank.
 
 ## Related projects
 
 - `../OBD data reader/` — source of manual car-verified names (`dtc_notes.csv`)
 - `../EC-APPS/EDIABAS/Bin/CodesErr.xml` — ISTA fault texts (DMOTOR/DMOTOR2)
+- `../ECU map/MyPuppyD(v0.0.5)/user_messages/english.dtc` — DTC dictionary
+  (`[BMW]` sections + generic SAE section; source of the 62 puppy-named codes)
 - `../tuning-course-work/` — EDC16 tuning knowledge base

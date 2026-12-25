@@ -726,3 +726,65 @@ code,name,source
 4DFB,Engine switch-off time,ista
 4DFC,"Message (SSM_Reply, 0xE8)",ista
 4DFD,"Message (SSM_Reply, 0xE8)",ista
+1251,Charge-air pressure actuator Activation: Short circuit to positive,puppy
+1252,Charge-air pressure actuator Activation: Short circuit to earth,puppy
+1253,Charge-air pressure actuator Activation: Open circuit,puppy
+1254,Charge-air pressure actuator Plausibility: Overtemperature of the output stage,puppy
+1212,Exhaust gas recirculation actuator Activation: Short circuit to positive,puppy
+1213,DME: No CAN message for vehicle speed (from the ABS),puppy
+1269,Exhaust gas recirculation actuator Plausibility: Overtemperature of the output stage,puppy
+1286,Exhaust gas recirculation valve Activation: Open circuit,puppy
+1246,Charge-air temperature sensor Signal: Open circuit or short circuit to positive,puppy
+1245,Charge-air temperature sensor Signal: Short circuit to earth,puppy
+0204,Injector cylinder 2,puppy
+0203,Injector cylinder 6,puppy
+0202,Injector cylinder 3,puppy
+0201,Injector cylinder 5,puppy
+0205,Injector cylinder 4,puppy
+1291,Flow regulating valve Plausibility: Overtemperature of the output stage,puppy
+3202,CAN bus Control module has switched itself off from bus,puppy
+1747,EGS: Communication fault: PT-CAN,puppy
+3200,EGS: Neutral position in D,puppy
+3201,CAN bus Hardware fault in initialisation,puppy
+1297,Supply voltage 1 monitoring - too low,puppy
+1296,Oil sensor communication - not plausible,puppy
+14A4,Exhaust gas temperature sensor Signal: Open circuit or short circuit to positive,puppy
+14A5,Exhaust gas temperature sensor Signal: Short circuit to earth,puppy
+14A6,Diesel particulate filter system Flow resistance too low,puppy
+3001,Rail pressure sensor Falls short of minimum for compensation,puppy
+3002,Plausibility for rail pressure Positive deviation or rail pressure too low,puppy
+3003,Plausibility for rail pressure Rail pressure too high at maximum activation of the flow regulating valve,puppy
+3004,Plausibility for rail pressure Exceeds maximum rail pressure,puppy
+0402,"Exhaust gas recirculation ""A"" flow excessive detected",puppy
+0401,"Exhaust gas recirculation ""A"" flow insufficient detected",puppy
+0238,"Turbocharger/supercharger boost sensor ""A"" circuit high",puppy
+0237,"Turbocharger/supercharger boost sensor ""A"" circuit low",puppy
+0236,"Turbocharger/supercharger boost sensor ""A"" circuit range/performance",puppy
+0117,Engine coolant temperature sensor 1 circuit low,puppy
+0118,Engine coolant temperature sensor 1 circuit high,puppy
+0115,Engine coolant temperature sensor 1 circuit,puppy
+0335,"Crankshaft position sensor ""A"" circuit",puppy
+0336,"Crankshaft position sensor ""A"" circuit range/performance",puppy
+0701,Transmission control system range/performance,puppy
+0700,Transmission control system (MIL request),puppy
+0206,Injector circuit / open – cylinder 6,puppy
+0001,Fuel volume regulator control circuit / open,puppy
+0004,Fuel volume regulator control circuit high,puppy
+0545,"Exhaust gas temperature sensor circuit low (bank 1, sensor 1)",puppy
+0546,"Exhaust gas temperature sensor circuit high (bank 1, sensor 1)",puppy
+2455,"Diesel particulate filter pressure sensor ""A"" circuit high",puppy
+2454,"Diesel particulate filter pressure sensor ""A"" circuit low",puppy
+2453,"Diesel particulate filter pressure sensor ""A"" circuit range/performance",puppy
+0193,"Fuel rail pressure sensor ""A"" circuit high",puppy
+0192,"Fuel rail pressure sensor ""A"" circuit low",puppy
+0643,"Sensor reference voltage ""A"" circuit high",puppy
+0642,"Sensor reference voltage ""A"" circuit low",puppy
+0653,"Sensor reference voltage ""B"" circuit high",puppy
+0652,"Sensor reference voltage ""B"" circuit low",puppy
+2622,Throttle position output circuit high,puppy
+2621,Throttle position output circuit low,puppy
+2620,Throttle position output circuit / open,puppy
+0638,Throttle actuator control range/performance (bank 1),puppy
+0503,"Vehicle speed sensor ""A"" intermittent/erratic/high",puppy
+0501,"Vehicle speed sensor ""A"" range/performance",puppy
+0500,"Vehicle speed sensor ""A""",puppy

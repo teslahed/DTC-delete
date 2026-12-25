@@ -41,7 +41,11 @@ picture; this file is the working contract.
 
 - `dtc_names.csv` is the single name source for lists and report. Precedence:
   manual car-verified notes (`../OBD data reader/dtc_notes.csv`) > ISTA
-  (`CodesErr.xml`, DMOTOR/DMOTOR2, code prefix stripped). Unnamed = blank.
+  (`CodesErr.xml`, DMOTOR/DMOTOR2, code prefix stripped) > MyPuppyD dictionary
+  (`../ECU map/MyPuppyD(v0.0.5)/user_messages/english.dtc`: `[BMW]`/`[BMW\…]`
+  sections for manufacturer codes, pre-header generic section for SAE codes;
+  other-brand sections never used). Unnamed = blank (1490 is the one blank
+  main code — no source covers it).
 - **Parser contract:** `dtc_delete.py --list` scans each line from the END and
   takes the first 4-hex-digit token. Names/type must stay BEFORE the code
   token; rebuilding list lines must preserve that order.
