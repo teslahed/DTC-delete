@@ -104,8 +104,8 @@ def test_context_entries_and_copy(app):
     a._load(str(STOCK))
     row = a.rows["dense"][0]
     labels = [label for label, _ in a._context_entries("dense", row)]
-    assert labels == ["Disable", "Enable", "Restore from stock",
-                    "Copy offset(s)", "Note…"]
+    assert labels == ["Disable", "Disable group (all 4)", "Enable",
+                      "Restore from stock", "Copy offset(s)", "Note…"]
     a._copy("0x0CDE72")
     assert root.clipboard_get() == "0x0CDE72"
 
@@ -422,3 +422,26 @@ def test_disabled_dense_row_recolors_pink(app):
                  if i != idx and a.stock[r.status_off]
                  and r.status_off != a.rows["dense"][idx].status_off)
     assert a.dense_tree.item(str(other), "tags")[0] in ("g0", "g1")
+
+
+def test_group_disable_context_op(app):
+    """Audit C2 gap: explicit 'Disable group (all 4)' op — dense rows only,
+    clears the shared status byte, second call reports 'already hidden'."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    dense = a.rows["dense"]
+    dlabels = [lbl for lbl, _ in a._context_entries("dense", dense[0], "0")]
+    assert "Disable group (all 4)" in dlabels
+    mlabels = [lbl for lbl, _ in a._context_entries("main", a.rows["main"][0], "0")]
+    assert "Disable group (all 4)" not in mlabels
+
+    idx = next(i for i, r in enumerate(dense) if a.work[r.status_off])
+    row = dense[idx]
+    st = row.status_off
+    old = a.work[st]
+    a._group_disable(row, str(idx))
+    assert a.work[st] == 0 and a.undo[st] == old
+    assert "already hidden" not in a.status_var.get()
+    a._group_disable(row, str(idx))
+    assert "already hidden" in a.status_var.get()
+    assert a.work[st] == 0   # no double-count, no change

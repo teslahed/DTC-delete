@@ -736,13 +736,32 @@ class App:
 
     def _context_entries(self, kind, row, iid=None):
         """Right-click menu entries for a row."""
-        return [
-            ("Disable", self.disable),
+        entries = [("Disable", self.disable)]
+        if kind == "dense":
+            # all 4 siblings share one status byte; the explicit entry makes
+            # that group effect visible in the menu (audit C2 gap)
+            entries.append(("Disable group (all 4)",
+                            lambda: self._group_disable(row, iid)))
+        entries += [
             ("Enable", self.enable),
             ("Restore from stock", self.restore_stock),
             ("Copy offset(s)", lambda: self._copy(context_offset_text(row))),
             ("Note…", lambda: self._note(kind, row, iid)),
         ]
+        return entries
+
+    def _group_disable(self, row, iid):
+        """Clear the one status byte shared by all 4 dense siblings. The
+        plain Disable does the same when one row is selected; this entry
+        states the group effect. Already-hidden -> report, no double-count."""
+        st = row.status_off
+        if self.work[st] == 0:
+            self.status_var.set("group already hidden")
+            return
+        toggle_dense(self.work, row, self.stock, self.undo, False)
+        self._refresh_all([("dense", row, iid)])
+        self.status_var.set(f"group hidden: {self._group_note(row, 'hidden')}; "
+                            f"undo {len(self.undo)}")
 
     def _context_menu(self, kind, event):
         """Pop up the row menu; clicking an unselected row selects it first."""
