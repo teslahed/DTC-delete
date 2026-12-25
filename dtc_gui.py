@@ -65,7 +65,8 @@ class Row:
     off: int               # first code offset
     status_off: int | None  # dense status byte offset, None for main rows
     name: str              # may be ""
-    disabled: bool
+    disabled: bool         # semantic anchor for tests/report semantics;
+                           # mirrors CLI no-op rules (nit 13 — kept, documented)
     kind: str              # "main" | "dense"
     offs: list = field(default_factory=list)  # every occurrence (main codes may repeat)
     group_head: str = ""   # dense only: first nonzero code of the status-byte
@@ -714,7 +715,7 @@ class App:
             return
         n = restore_all(self.work, self.undo)
         self.undo = {}
-        self._fill()
+        self._fill(self.search_var.get())  # keep the active filter (nit 15)
         self.status_var.set(f"undo all: {n} byte(s) restored")
 
     def _context_entries(self, kind, row, iid=None):
@@ -864,6 +865,10 @@ class App:
         self.status_var.set(f"compare reference added: {os.path.basename(path)}")
 
     def run_compare(self):
+        """Compares the ORIGINAL opened file (self.data) against each
+        reference — session edits are deliberately not part of the compare
+        (nit 12, documented decision: the compare answers 'how does this
+        dump differ from the references', not 'what did I edit')."""
         if self.data is None or not self.cmp_refs:
             self.status_var.set("open a file AND pick a compare file first")
             return
@@ -948,7 +953,8 @@ class App:
             self.status_frame.pack_forget()
         tree = self.status_tree
         tree.delete(*tree.get_children())
-        for off, val, codes in status_view_rows(self.data):
+        # Working copy, not self.data: session edits must show (nit 12).
+        for off, val, codes in status_view_rows(self.work):
             tree.insert("", "end", values=(
                 f"0x{off:05X}", f"0x{val:02X}",
                 " ".join(f"{c:04X}" for c in codes)))

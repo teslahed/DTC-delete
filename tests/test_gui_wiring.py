@@ -299,6 +299,39 @@ def test_status_viewer_toggle(app):
     assert a.status_frame.winfo_manager() == ""
 
 
+def test_status_view_reflects_session_edits(app):
+    """Nit 12: the status table must read the working copy — after a session
+    disable it showed stock bytes (stale)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    row = next(r for r in a.rows["dense"] if a.stock[r.status_off])
+    st = row.status_off
+    a.work[st] = 0x00
+    a._toggle_status_view()
+    vals = {v[0]: v[1] for v in (a.status_tree.item(i, "values")
+                                 for i in a.status_tree.get_children())}
+    assert vals[f"0x{st:05X}"] == "0x00"   # stale code showed 0x{stock:02X}
+    a._toggle_status_view()
+
+
+def test_undo_all_keeps_search_filter(app):
+    """Nit 15: undo all refilled ALL rows, dropping the active filter."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.search_var.set("sensor")
+    a._on_search()
+    before = set(a.dense_tree.get_children())
+    assert before and len(before) < 1128    # the filter really narrowed
+    # session edit among the VISIBLE rows so undo_all has work to do
+    idx = next(int(i) for i in a.dense_tree.get_children()
+               if a.work[a.rows["dense"][int(i)].status_off])
+    a.dense_tree.selection_set(str(idx))
+    a.active = "dense"
+    a.disable()
+    a._undo_all()
+    assert set(a.dense_tree.get_children()) == before
+
+
 def test_notes_show_in_rows(app, tmp_path):
     a, gui, root = app
     src = tmp_path / "copy.bin"
