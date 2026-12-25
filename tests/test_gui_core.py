@@ -174,3 +174,22 @@ def test_stock_dense_status_distribution_anchor():
     assert len(vals) == 282
     assert sum(1 for v in vals if v) == 277
     assert sum(1 for v in vals if v == 0) == 5
+
+
+def test_dense_row_tags_pink_when_disabled():
+    """Feature batch 2 (user decision): cleared status byte -> pink 'dis'
+    tag; enabled rows keep the alternating green band tags."""
+    gui = load_gui()
+    data = STOCK.read_bytes()
+    rows = gui.build_dense_rows(data)
+    row = rows[0]   # any row; synthesize both states on its status byte
+    work = bytearray(data)
+    work[row.status_off] = 0
+    assert gui.dense_row_tags(row, work) == ("dis",)
+    work[row.status_off] = 0x06
+    assert gui.dense_row_tags(row, work)[0] in ("g0", "g1")
+    # bands alternate by status-byte parity so group boundaries stay visible
+    other = next(r for r in rows
+                 if (r.status_off - gui.STAT_LO) % 2 != (row.status_off - gui.STAT_LO) % 2)
+    work[other.status_off] = 0x06
+    assert gui.dense_row_tags(other, work)[0] != gui.dense_row_tags(row, work)[0]

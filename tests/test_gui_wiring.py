@@ -406,3 +406,19 @@ def test_note_sidecar_failure_is_friendly(app, tmp_path, monkeypatch):
     assert a.notes[row.code] == "kept"       # in-memory note survives
     assert errors                            # user told about the failure
     assert "not saved" in a.status_var.get()
+
+
+def test_disabled_dense_row_recolors_pink(app):
+    """Feature batch 2: disabling a dense row must recolor it live — pink
+    'dis' tag replaces the green band; untouched rows keep their band."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    idx = next(i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off])
+    a.dense_tree.selection_set(str(idx))
+    a.active = "dense"
+    a.disable()
+    assert a.dense_tree.item(str(idx), "tags") == ("dis",)
+    other = next(i for i, r in enumerate(a.rows["dense"])
+                 if i != idx and a.stock[r.status_off]
+                 and r.status_off != a.rows["dense"][idx].status_off)
+    assert a.dense_tree.item(str(other), "tags")[0] in ("g0", "g1")

@@ -119,6 +119,15 @@ def _dense_list_codes():
     return out
 
 
+def dense_row_tags(row, work):
+    """Treeview tags for one dense row: pink 'dis' when the status byte is
+    cleared (disabled), else the alternating green band 'g0'/'g1' that marks
+    4-slot group boundaries (colors user-decided, 2026-12-25)."""
+    if work[row.status_off] == 0:
+        return ("dis",)
+    return ("g0",) if (row.status_off - STAT_LO) % 2 == 0 else ("g1",)
+
+
 def toggle_main(b, row, undo, enable):
     """Mutate bytearray b in place.
     Disable: zero every occurrence offset, remembering each old byte in
@@ -368,6 +377,9 @@ class App:
         # dense rows carry a band tag instead of the plain "row" tag.
         self.dense_tree.tag_configure("g0", background="#eaf3ea")
         self.dense_tree.tag_configure("g1", background="#d8e6d8")
+        # cleared status byte = disabled row -> pink (user-decided, replaces
+        # the green band so disabled rows stand out at a glance)
+        self.dense_tree.tag_configure("dis", background="#f5d8e2")
         # right-click opens the row context menu (disable/enable/restore/copy)
         self.main_tree.bind("<Button-3>", lambda e: self._context_menu("main", e))
         self.dense_tree.bind("<Button-3>", lambda e: self._context_menu("dense", e))
@@ -546,9 +558,9 @@ class App:
                 else:
                     if (search_match(row.code, q, row.name)
                             or row.status_off in grp_hits):
-                        band = "g0" if (row.status_off - STAT_LO) % 2 == 0 else "g1"
                         tree.insert("", "end", iid=str(i),
-                                    values=self._dense_vals(row), tags=(band,))
+                                    values=self._dense_vals(row),
+                                    tags=dense_row_tags(row, self.work))
 
     def _display_name(self, row):
         """Name plus any per-code session note from the sidecar."""
@@ -570,7 +582,11 @@ class App:
         for kind, row, iid in rows:
             tree = self.main_tree if kind == "main" else self.dense_tree
             vals = self._main_vals(row) if kind == "main" else self._dense_vals(row)
-            tree.item(iid, values=vals)
+            if kind == "dense":
+                # tags too: a toggle must recolor the row live (pink <-> band)
+                tree.item(iid, values=vals, tags=dense_row_tags(row, self.work))
+            else:
+                tree.item(iid, values=vals)
 
     def _refresh_all(self, rows):
         """Refresh the selected rows AND every visible dense row sharing
