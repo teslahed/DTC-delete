@@ -70,15 +70,20 @@ match) **and by name** from `dtc_names.csv` (e.g. "dpf"); Enter jumps to the
 first match, Ctrl+F focuses the box, Delete disables the selected rows.
 Right-click a row for disable / enable / restore-from-stock / copy offsets /
 **note…** (per-code notes persist in a `<bin>.notes.json` sidecar beside the
-bin and show inline, e.g. `4159 — removed for DPF delete`). In the DENSE
-panel, the 4-slot groups that share one status byte are made obvious: a
-`group` column shows each group's head code, alternating background bands mark
-group boundaries, and a search for one code shows its whole group.
+bin and show inline, e.g. `4159 — removed for DPF delete`). Dense rows also
+get **Disable group (all 4)** to hide a whole status-byte group at once. In
+the DENSE panel, the 4-slot groups that share one status byte are made
+obvious: a `group` column shows each group's head code, alternating background
+bands mark group boundaries (disabled rows turn pink), and a search for one
+code shows its whole group.
 **Compare with…** stacks one labelled section per reference bin (add several,
 remove individually), and **Export compare…** writes the diff table to CSV —
 save and export are both guarded: never the input, stock, reference bins, or
 an opened compare reference. **Status view** shows all 282 dense status bytes
-read-only with their group codes, reflecting session edits. **Restore from
+read-only with their group codes, reflecting session edits. **Non-DTC view**
+lists the 194 dense slots outside the 934-code list, read-only.
+**Batch delete from list…** deletes every code in a text list (preview first,
+undoable, same semantics as the CLI). **Restore from
 stock** applies the stock byte and keeps the undo entry, so **Undo all** still
 recovers the original bytes. A persistent red banner warns that checksums are
 NOT recomputed. Disable/enable messages name the affected group (e.g.
@@ -101,7 +106,7 @@ the real PNG is missing).
 | File | Role |
 |---|---|
 | `dtc_delete.py` | the deletion tool (code-value driven) |
-| `dtc_gui.py` | tkinter GUI: browse/toggle MAIN+DENSE DTCs, name search, context menu + notes sidecar, multi-bin compare + CSV export, status viewer, undo-all, save-as new file (pure core testable headless) |
+| `dtc_gui.py` | tkinter GUI: browse/toggle MAIN+DENSE DTCs, name search, context menu + notes sidecar, group disable, batch delete from list, multi-bin compare + CSV export, status + non-DTC viewers, undo-all, save-as new file (pure core testable headless) |
 | `InstallLinux.sh` / `InstallWindows.bat` | check python3+tkinter, build icons, offer shortcuts, start the GUI |
 | `launcher.py` | per-machine shortcut creation (root/menu/Desktop; Yes/No dialogs; failure never blocks the app) |
 | `tools/make_icons.py` | builds `assets/icon.ico` from `assets/icon.png` (stdlib only); generates a default PNG until the real icon arrives |
