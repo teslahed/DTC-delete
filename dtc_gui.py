@@ -770,29 +770,40 @@ class App:
         if out:
             self._save(out)
 
+    def _guard_out(self, out, what):
+        """True if `out` is a safe write target; refuse with a messagebox
+        otherwise. Covers input + stock (save_guard), the REF_BINS baselines,
+        and every opened compare reference. normcase on both sides so Windows
+        case differences cannot slip a guard (nit 14). Used by _save and
+        _export_compare — the baseline rule has one door, not two."""
+        if not save_guard(self.in_path, out):
+            messagebox.showerror(f"{what} refused",
+                                 "Target is the input file or stock.bin — "
+                                 "choose a NEW file.")
+            return False
+        target = os.path.normcase(os.path.realpath(out))
+        protected = {os.path.normcase(os.path.realpath(os.path.join(HERE, r)))
+                     for r in REF_BINS}
+        if target in protected:
+            messagebox.showerror(f"{what} refused",
+                                 "Reference bins are baselines — never a "
+                                 "save/export target.")
+            return False
+        for ref_path, _ in self.cmp_refs:
+            if target == os.path.normcase(os.path.realpath(ref_path)):
+                messagebox.showerror(f"{what} refused",
+                                     "Compare reference is an opened baseline "
+                                     "— never a save/export target; choose a "
+                                     "NEW file.")
+                return False
+        return True
+
     def _save(self, out):
         # Invariant: never write to the input file or stock.bin (save_guard)
-        # nor to the reference bins (REF_BINS) — they are baselines.
-        if not save_guard(self.in_path, out):
-            messagebox.showerror("Save refused",
-                                 "Save target is the input file or stock.bin — "
-                                 "choose a NEW file.")
+        # nor to the reference bins (REF_BINS) nor to any opened compare
+        # reference — they are baselines. One shared guard, see _guard_out.
+        if not self._guard_out(out, "Save"):
             return
-        protected = {os.path.realpath(os.path.join(HERE, r)) for r in REF_BINS}
-        if os.path.realpath(out) in protected:
-            messagebox.showerror("Save refused",
-                                 "Reference bins are baselines — never a save target.")
-            return
-        # Invariant: never write over any opened file. Every compare reference
-        # is one of them; this check lives here in the GUI layer so CORE's
-        # save_guard signature stays unchanged (its tests bind it).
-        for ref_path, _ in self.cmp_refs:
-            if os.path.realpath(out) == os.path.realpath(ref_path):
-                messagebox.showerror(
-                    "Save refused",
-                    "Compare reference is an opened baseline — never a "
-                    "save target; choose a NEW file.")
-                return
         with open(out, "wb") as f:
             f.write(self.work)
         # AGENTS.md hard rule: flag that checksums are NOT recomputed whenever
@@ -936,6 +947,8 @@ class App:
             title="Export compare results…", defaultextension=".csv",
             initialfile=f"{stem}-compare.csv", filetypes=[("CSV", "*.csv")])
         if out:
+            if not self._guard_out(out, "Export"):
+                return  # same baseline rule as _save (review #1)
             with open(out, "w", newline="") as f:
                 f.write(format_table_csv(
                     ("reference", "kind", "offset", "old", "new", "name"),

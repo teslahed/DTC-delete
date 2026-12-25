@@ -35,6 +35,21 @@ def app():
     root.destroy()
 
 
+@pytest.fixture(autouse=True)
+def protect_reference_bins():
+    """Same lesson as test_cli.protect_stock: a RED run of an unguarded-write
+    test would clobber a baseline. Snapshot the three reference bins and
+    restore them if any run touches them."""
+    gui = load_gui()
+    bins = [ROOT / name for name in gui.REF_BINS]
+    before = {b: b.read_bytes() for b in bins if b.exists()}
+    yield
+    for b, data in before.items():
+        if b.read_bytes() != data:
+            b.write_bytes(data)  # recovery write; file was already clobbered
+            pytest.fail(f"{b.name} was modified during a test run — restored")
+
+
 def test_undo_all_button_reverts_session(app):
     a, gui, root = app
     a._load(str(STOCK))
@@ -163,6 +178,38 @@ def test_save_refuses_every_reference(app, tmp_path, monkeypatch):
     out = tmp_path / "new.bin"
     a._save(str(out))                    # new file still allowed
     assert out.read_bytes() == bytes(a.work)
+
+
+def test_export_refuses_reference_and_baseline(app, tmp_path, monkeypatch):
+    """Review #1: the CSV export must carry the same guard as _save."""
+    a, gui, root = app
+    errors = []
+    monkeypatch.setattr(gui.messagebox, "showerror", lambda t, m: errors.append(m))
+    a._load(str(STOCK))
+    ref = tmp_path / "ref.bin"
+    data = bytearray(STOCK.read_bytes())
+    data[gui.STAT_LO] ^= 0xFF          # one status diff -> cmp_rows non-empty
+    ref.write_bytes(bytes(data))
+    a._set_compare(str(ref))
+    a.run_compare()
+    assert a.cmp_rows
+    monkeypatch.setattr(gui.filedialog, "asksaveasfilename", lambda **k: str(ref))
+    a._export_compare()                # refused: opened compare reference
+    assert len(errors) == 1 and ref.read_bytes() == bytes(data)
+    monkeypatch.setattr(gui.filedialog, "asksaveasfilename", lambda **k: str(REMAP))
+    a._export_compare()                # refused: REF_BINS baseline
+    assert len(errors) == 2
+
+
+def test_save_refuses_ref_bins_path(app, monkeypatch):
+    """Gap 9(b): _save must refuse an actual REF_BINS path (regression
+    anchor — the guard already exists; this pins it)."""
+    a, gui, root = app
+    errors = []
+    monkeypatch.setattr(gui.messagebox, "showerror", lambda t, m: errors.append(m))
+    a._load(str(STOCK))
+    a._save(str(REMAP))
+    assert errors  # refused; the autouse fixture verifies REMAP untouched
 
 
 def test_duplicate_reference_ignored(app):
