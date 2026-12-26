@@ -91,7 +91,7 @@ def main():
             offs = repeated[val]
             print(f"   0x{val:04X}: {len(offs)} hits at "
                   + ", ".join(f"0x{o:07X}" for o in offs[:6])
-                  + (f" ..." if len(offs) > 6 else ""))
+                  + (" ..." if len(offs) > 6 else ""))
     else:
         print("   (none found)")
 
