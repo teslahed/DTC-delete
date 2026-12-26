@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=DTC GUI
+Name=R56 DTC Delete
 Exec="/home/christopher/workik-apps/DTC-delete/InstallLinux.sh"
 Path=/home/christopher/workik-apps/DTC-delete
 Icon=/home/christopher/workik-apps/DTC-delete/assets/icon.png
