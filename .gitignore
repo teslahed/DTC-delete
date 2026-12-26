@@ -6,3 +6,5 @@ remaps/
 bin/svedit_unpacked_raw.bin
 # per-machine GUI settings (dark mode etc.) — local artifact, not repo content
 settings.json
+# graphify knowledge graph build cache - local artifact, not repo content
+graphify-out/
