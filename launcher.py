@@ -12,7 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 from tkinter import messagebox
 
-APP_NAME = "DTC GUI"
+APP_NAME = "R56 DTC Delete"
 LINUX_FILENAME = "dtc-gui.desktop"
 ROOT_LINK_DESCRIPTION = "a shortcut in the application folder"
 PROJECT_DIR = Path(__file__).resolve().parent
