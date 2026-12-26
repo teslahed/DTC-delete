@@ -419,6 +419,78 @@ def save_settings(settings, path=SETTINGS_PATH):
         raise
 
 
+# Row-band tag backgrounds, light and dark. Tag NAMES are stable across modes
+# (pure tag functions never change); only the colors swap. Light values are
+# frozen — they are exactly the colors the GUI shipped before dark mode.
+TAG_BG_LIGHT = {"row": "#e8eef7", "g0": "#eaf3ea", "g1": "#d8e6d8",
+                "d0": "#f5d8e2", "d1": "#e3c8d4", "dis": "#f5d8e2"}
+# Dark: blue-gray main accent, dark greens for enabled dense bands, dark pinks
+# for disabled — same semantics as light (green = enabled, pink = disabled).
+TAG_BG_DARK = {"row": "#2e3440", "g0": "#24352a", "g1": "#1c2a21",
+               "d0": "#46283a", "d1": "#371f2d", "dis": "#46283a"}
+
+
+def tag_backgrounds(dark):
+    """Copy of the tag -> background map for the requested mode."""
+    return dict(TAG_BG_DARK if dark else TAG_BG_LIGHT)
+
+
+# Dark theme (OBD data-reader precedent): ttk's clam honours colour overrides
+# on every platform, so the dark theme layers over clam. Light mode keeps the
+# base theme untouched (user decision: light mode frozen).
+_DARK_THEME = "dtc_dark"
+_BG = "#2b2b2b"
+_FIELD = "#3c3c3c"
+_FG = "#e6e6e6"
+_HOVER = "#4a4a4a"
+_SELECT = "#4a6fa5"
+
+_DARK_STYLE = {
+    ".": {"background": _BG, "foreground": _FG, "fieldbackground": _FIELD,
+          "troughcolor": _FIELD, "selectbackground": _SELECT,
+          "selectforeground": "#ffffff", "insertcolor": _FG,
+          "bordercolor": "#555555", "lightcolor": _FIELD, "darkcolor": _BG,
+          "arrowcolor": _FG},
+    "TButton": {"background": _FIELD, "foreground": _FG},
+    "TCheckbutton": {"background": _BG, "foreground": _FG,
+                     "indicatorbackground": _FIELD},
+    "TScrollbar": {"background": _FIELD, "troughcolor": _BG},
+    "Treeview": {"background": "#333333", "fieldbackground": "#333333",
+                 "foreground": _FG},
+    "Treeview.Heading": {"background": _FIELD, "foreground": _FG},
+}
+_DARK_MAPS = {
+    "TButton": {"background": [("active", _HOVER), ("pressed", "#2e2e2e")],
+                "foreground": [("disabled", "#777777")]},
+    "TCheckbutton": {"background": [("active", _BG)],
+                     "indicatorbackground": [("selected", _SELECT)]},
+    "Treeview": {"background": [("selected", _SELECT)],
+                 "foreground": [("selected", "#ffffff")]},
+}
+_SIZED_STYLES = ("TButton", "TCheckbutton", "TEntry", "TLabel", "TScrollbar")
+_SIZE_OPTIONS = ("font", "padding", "borderwidth", "width", "anchor")
+
+
+def _dark_theme_settings(style):
+    """Clam-based dark settings, preserving each style's size options
+    (OBD-reader precedent); the caller's theme is restored afterwards."""
+    saved = style.theme_use()
+    style.theme_use("clam")
+    settings = {}
+    for name in set(_SIZED_STYLES) | _DARK_STYLE.keys() | _DARK_MAPS.keys():
+        configure = {option: style.lookup(name, option) for option in _SIZE_OPTIONS}
+        configure = {option: value for option, value in configure.items() if value}
+        configure.update(_DARK_STYLE.get(name, {}))
+        entry = {}
+        if configure:
+            entry["configure"] = configure
+        if name in _DARK_MAPS:
+            entry["map"] = _DARK_MAPS[name]
+        settings[name] = entry
+    style.theme_use(saved)
+    return settings
+
+
 # GUI
 
 # tkinter is imported here: a plain module import needs no display and opens
@@ -457,6 +529,10 @@ class App:
         self.cmp_rows = []     # displayed compare rows (reference basename first)
         self.rows = {"main": [], "dense": []}
         self.active = "main"    # table Disable/Enable act on (follows focus)
+        # Dark mode (OBD-reader precedent): base theme remembered so light mode
+        # returns to it untouched; the setting persists in settings.json.
+        self._base_theme = ttk.Style(self.root).theme_use()
+        self._dark_var = tk.BooleanVar(value=load_settings()["dark_mode"])
 
         top = ttk.Frame(root, padding=4)
         top.pack(side="top", fill="x")
@@ -481,6 +557,8 @@ class App:
         self.root.bind("<Control-f>", lambda e: self._focus_search())
         ttk.Button(top, text="Status view", command=self._toggle_status_view).pack(side="left", padx=4)
         ttk.Button(top, text="Non-DTC view", command=self._toggle_nondtc_view).pack(side="left", padx=4)
+        ttk.Checkbutton(top, text="Dark mode", variable=self._dark_var,
+                        command=self._on_dark_mode).pack(side="left", padx=4)
         ttk.Button(top, text="Compare with…", command=self.pick_compare).pack(side="right")
         ttk.Button(top, text="Export compare…", command=self._export_compare).pack(side="right")
         ttk.Button(top, text="Compare", command=self.run_compare).pack(side="right")
@@ -506,6 +584,8 @@ class App:
         self.dense_tree.tag_configure("d1", background="#e3c8d4")
         # main panel: single pink for disabled (zeroed) rows (user-requested)
         self.main_tree.tag_configure("dis", background="#f5d8e2")
+        if self._dark_var.get():  # persisted dark mode applies at startup
+            self._apply_dark(True)
         # right-click opens the row context menu (disable/enable/restore/copy)
         self.main_tree.bind("<Button-3>", lambda e: self._context_menu("main", e))
         self.dense_tree.bind("<Button-3>", lambda e: self._context_menu("dense", e))
@@ -536,6 +616,30 @@ class App:
         ttk.Button(self.bottom, text="Clear compares",
                    command=self._reset_compare).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Save as…", command=self.save).pack(side="right")
+
+    def _on_dark_mode(self):
+        """Toolbar toggle: recolor + theme + persist (settings.json)."""
+        dark = self._dark_var.get()
+        self._apply_dark(dark)
+        save_settings({"dark_mode": dark}, SETTINGS_PATH)
+
+    def _apply_dark(self, dark):
+        """Dark layers a dark theme over clam; light returns to the base theme
+        untouched (user decision: light mode frozen). Band tags recolor from
+        tag_backgrounds(); tag NAMES never change, so rows keep their tags."""
+        style = ttk.Style(self.root)
+        if dark:
+            if _DARK_THEME not in style.theme_names():
+                style.theme_create(_DARK_THEME, parent="clam",
+                                   settings=_dark_theme_settings(style))
+            style.theme_use(_DARK_THEME)
+        else:
+            style.theme_use(self._base_theme)
+        bg = tag_backgrounds(dark)
+        for tag in ("row", "dis"):
+            self.main_tree.tag_configure(tag, background=bg[tag])
+        for tag in ("row", "g0", "g1", "d0", "d1"):
+            self.dense_tree.tag_configure(tag, background=bg[tag])
 
     def _make_table(self, parent, title, columns, widths, bg=None, wire=True):
         frame = ttk.LabelFrame(parent, text=title, padding=2)

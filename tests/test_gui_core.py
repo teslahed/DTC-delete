@@ -369,3 +369,21 @@ def test_settings_save_leaves_no_temp_file(tmp_path):
     p = tmp_path / "s.json"
     gui.save_settings({"dark_mode": False}, str(p))
     assert not (tmp_path / "s.json.tmp").exists()
+
+
+def test_tag_backgrounds_light_matches_current_colors():
+    """Light mode is frozen: the dict must carry exactly the colors the GUI
+    already ships, so the toggle can never change light-mode appearance."""
+    gui = load_gui()
+    tags = gui.tag_backgrounds(False)
+    assert tags["row"] == "#e8eef7"
+    assert tags["g0"] == "#eaf3ea" and tags["g1"] == "#d8e6d8"
+    assert tags["d0"] == "#f5d8e2" and tags["d1"] == "#e3c8d4"
+    assert tags["dis"] == "#f5d8e2"
+
+
+def test_tag_backgrounds_dark_recolors_every_tag():
+    gui = load_gui()
+    light, dark = gui.tag_backgrounds(False), gui.tag_backgrounds(True)
+    assert set(dark) == set(light) == {"row", "g0", "g1", "d0", "d1", "dis"}
+    assert all(dark[t] != light[t] for t in light)

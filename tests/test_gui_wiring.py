@@ -531,3 +531,49 @@ def test_non_dtc_view_toggle(app):
     assert len(a.nondtc_tree.get_children()) == 194
     a._toggle_nondtc_view()
     assert a.nondtc_frame.winfo_manager() == ""
+
+
+def test_dark_toggle_checkbutton_exists(app):
+    """The toolbar carries the Dark mode Checkbutton (OBD-reader precedent)."""
+    a, gui, root = app
+    boxes = [w for w in root.winfo_children()
+             for w in w.winfo_children() if isinstance(w, tk.ttk.Checkbutton)]
+    assert boxes and boxes[0].cget("text") == "Dark mode"
+
+
+def test_dark_toggle_recolors_tags_and_persists(app, tmp_path, monkeypatch):
+    """Toggling recolors every band tag live and persists the setting;
+    toggling back restores light exactly. Settings path redirected so the
+    test never touches the project-root settings.json."""
+    a, gui, root = app
+    monkeypatch.setattr(gui, "SETTINGS_PATH", str(tmp_path / "settings.json"))
+    start = a._dark_var.get()
+    target = not start
+    a._dark_var.set(target)
+    a._on_dark_mode()
+    expect = gui.tag_backgrounds(target)
+    assert a.main_tree.tag_configure("dis")["background"] == expect["dis"]
+    assert a.dense_tree.tag_configure("g0")["background"] == expect["g0"]
+    assert a.dense_tree.tag_configure("d1")["background"] == expect["d1"]
+    assert gui.load_settings(str(tmp_path / "settings.json")) == {"dark_mode": target}
+    a._dark_var.set(start)
+    a._on_dark_mode()
+    expect = gui.tag_backgrounds(start)
+    assert a.main_tree.tag_configure("dis")["background"] == expect["dis"]
+    assert gui.load_settings(str(tmp_path / "settings.json")) == {"dark_mode": start}
+
+
+def test_dark_toggle_swaps_ttk_theme(app, tmp_path, monkeypatch):
+    """Dark mode layers a dark theme over the base; toggling back returns to
+    the original theme (light mode untouched)."""
+    a, gui, root = app
+    monkeypatch.setattr(gui, "SETTINGS_PATH", str(tmp_path / "settings.json"))
+    style = tk.ttk.Style(root)
+    start = a._dark_var.get()
+    original = style.theme_use()
+    a._dark_var.set(not start)
+    a._on_dark_mode()
+    assert style.theme_use() != original
+    a._dark_var.set(start)
+    a._on_dark_mode()
+    assert style.theme_use() == original
