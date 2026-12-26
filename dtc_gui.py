@@ -426,6 +426,14 @@ class App:
 
         top = ttk.Frame(root, padding=4)
         top.pack(side="top", fill="x")
+        # Brand the window's top-left with the app icon. The title bar itself is
+        # controlled by the window manager, so the icon is embedded in the toolbar.
+        try:
+            self._toolbar_icon = tk.PhotoImage(file=_APP_ICON_SMALL)
+        except tk.TclError:
+            self._toolbar_icon = None
+        if self._toolbar_icon is not None:
+            ttk.Label(top, image=self._toolbar_icon).pack(side="left", padx=(0, 8))
         ttk.Button(top, text="Open…", command=self.open_file).pack(side="left")
         self.path_var = tk.StringVar(value="no file open")
         ttk.Label(top, textvariable=self.path_var).pack(side="left", padx=8)
@@ -1185,6 +1193,10 @@ class App:
 # a PhotoImage kept alive on the root, so the image is returned and referenced.
 _APP_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "assets", "icon.png")
+# Small toolbar-size copy for the window's top-left (Tk cannot downscale the
+# 900x900 master in stdlib; this pre-rendered 32x32 file is what the Label shows).
+_APP_ICON_SMALL = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "assets", "icon-32.png")
 
 
 def _load_icon(root):
