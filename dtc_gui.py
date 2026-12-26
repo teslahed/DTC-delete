@@ -1181,8 +1181,25 @@ class App:
             self.status_var.set(f"exported {len(self.cmp_rows)} row(s) to {out}")
 
 
+# App icon: assets/icon.png (the branded icon). Tk's window-manager icon needs
+# a PhotoImage kept alive on the root, so the image is returned and referenced.
+_APP_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "assets", "icon.png")
+
+
+def _load_icon(root):
+    """Set the window/taskbar icon; a missing icon file must not break the GUI."""
+    try:
+        img = tk.PhotoImage(file=_APP_ICON)
+    except tk.TclError:
+        return
+    root.iconphoto(True, img)
+    root._app_icon = img  # keep a reference alive
+
+
 def main():
     root = tk.Tk()
+    _load_icon(root)
     App(root)
     root.mainloop()
 
