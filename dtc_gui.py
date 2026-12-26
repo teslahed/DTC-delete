@@ -385,6 +385,40 @@ def search_match(code, query, name=""):
     return code.lower().startswith(q) or q in name.lower()
 
 
+# Settings remembered between runs: a tiny JSON file beside the script (OBD
+# data-reader precedent). Lenient on read — a missing or corrupt file falls
+# back to defaults, never fatal; atomic on write (tmp + os.replace).
+SETTINGS_PATH = os.path.join(HERE, "settings.json")
+
+
+def load_settings(path=SETTINGS_PATH):
+    """Settings dict; missing/corrupt file or malformed values -> defaults."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {"dark_mode": False}
+    if not isinstance(data, dict):
+        return {"dark_mode": False}
+    return {"dark_mode": data.get("dark_mode") is True}
+
+
+def save_settings(settings, path=SETTINGS_PATH):
+    """Atomic JSON write; a failed write leaves no stale temp file behind."""
+    tmp = path + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(settings, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
 # GUI
 
 # tkinter is imported here: a plain module import needs no display and opens

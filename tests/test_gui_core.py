@@ -322,3 +322,50 @@ def test_non_dtc_slots_counts_and_values():
     listed = {off for off, _ in gui._dense_list_codes()}
     assert all(off not in listed for off, _ in slots)
     assert all(val == gui.u16(data, off) for off, val in slots)
+
+
+def test_settings_missing_file_defaults_to_light(tmp_path):
+    gui = load_gui()
+    assert gui.load_settings(str(tmp_path / "absent.json")) == {"dark_mode": False}
+
+
+def test_settings_corrupt_file_defaults_to_light(tmp_path):
+    gui = load_gui()
+    p = tmp_path / "s.json"
+    p.write_text("{oops")
+    assert gui.load_settings(str(p)) == {"dark_mode": False}
+
+
+def test_settings_non_dict_defaults_to_light(tmp_path):
+    gui = load_gui()
+    p = tmp_path / "s.json"
+    p.write_text("[1, 2]")
+    assert gui.load_settings(str(p)) == {"dark_mode": False}
+
+
+def test_settings_reads_dark_mode_true(tmp_path):
+    gui = load_gui()
+    p = tmp_path / "s.json"
+    p.write_text('{"dark_mode": true}')
+    assert gui.load_settings(str(p)) == {"dark_mode": True}
+
+
+def test_settings_bad_dark_value_defaults_false(tmp_path):
+    gui = load_gui()
+    p = tmp_path / "s.json"
+    p.write_text('{"dark_mode": "yes"}')
+    assert gui.load_settings(str(p)) == {"dark_mode": False}
+
+
+def test_settings_roundtrip(tmp_path):
+    gui = load_gui()
+    p = tmp_path / "s.json"
+    gui.save_settings({"dark_mode": True}, str(p))
+    assert gui.load_settings(str(p)) == {"dark_mode": True}
+
+
+def test_settings_save_leaves_no_temp_file(tmp_path):
+    gui = load_gui()
+    p = tmp_path / "s.json"
+    gui.save_settings({"dark_mode": False}, str(p))
+    assert not (tmp_path / "s.json.tmp").exists()
