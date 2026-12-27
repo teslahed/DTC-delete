@@ -196,3 +196,27 @@ def test_deletes_and_dedupes(tmp_path: Path):
     data = out.read_bytes()
     assert data[STAT_LO] == 0                      # status cleared once
     assert data[CODE_LO:CODE_LO + 2] == bytes((0x41, 0x59))  # code intact
+
+
+def test_unwritable_output_exits_2(tmp_path: Path):
+    """Bugcheck #1: output into a missing directory must exit 2 with a clean
+    message, not an unhandled FileNotFoundError traceback (rc=1)."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    out = tmp_path / "no_such_dir" / "out.bin"
+    result = run(str(bin_path), str(out), "4159")
+    assert result.returncode == 2
+    assert "Traceback" not in result.stderr
+    assert "Cannot write output" in result.stderr
+
+
+def test_refuses_main_zeroed_dense_only_input(tmp_path: Path):
+    """Bugcheck #3: the open gate must match the GUI's looks_like_edc16 —
+    dense codes with a zeroed main region are not a valid EDC16 dump."""
+    inp = tmp_path / "dense_only.bin"
+    data = bytearray(850_000)
+    data[CODE_LO:CODE_LO + 2] = bytes((0x41, 0x59))
+    data[STAT_LO] = 0x06                            # main region left zeroed
+    inp.write_bytes(bytes(data))
+    result = run(str(inp), str(tmp_path / "out.bin"), "4159")
+    assert result.returncode == 2
+    assert "no codes in the DTC regions" in result.stderr

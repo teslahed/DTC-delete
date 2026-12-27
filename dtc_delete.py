@@ -189,17 +189,19 @@ def main():
     with open(in_path, "rb") as f:
         data = bytearray(f.read())
 
-    # Same gate as the GUI open path (review #2): refuse before scan() can
-    # index out of range, and refuse files with no codes in the DTC regions
-    # (right size but meaningless would silently produce nonsense output).
+    # Same gate as the GUI open path (review #2, bugcheck #3): refuse before
+    # scan() can index out of range, and refuse files whose code regions are
+    # empty — main AND dense, matching the GUI's looks_like_edc16 (a dump with
+    # codes in only one region is not a valid EDC16 dump).
     if len(data) < STAT_HI:
         print(f"{in_path} is smaller than the DTC regions "
               f"({len(data)} < {STAT_HI} bytes) — not a valid flash dump.",
               file=sys.stderr)
         sys.exit(2)
-    if not any(u16(data, o) for o in range(CODE_LO, CODE_HI, 2)):
-        print(f"{in_path} has no codes in the DTC regions — not a valid "
-              f"EDC16 dump.", file=sys.stderr)
+    if not (any(u16(data, o) for o in range(MAIN_LO, MAIN_HI, 2))
+            and any(u16(data, o) for o in range(CODE_LO, CODE_HI, 2))):
+        print(f"{in_path} has no codes in the DTC regions (main and dense) — "
+              f"not a valid EDC16 dump.", file=sys.stderr)
         sys.exit(2)
 
     ok = skipped = dups = 0
@@ -226,8 +228,12 @@ def main():
               f"{dups} duplicate(s). No file written.")
         return
 
-    with open(out_path, "wb") as f:
-        f.write(data)
+    try:
+        with open(out_path, "wb") as f:
+            f.write(data)
+    except OSError as e:
+        print(f"Cannot write output {out_path}: {e}", file=sys.stderr)
+        sys.exit(2)
     print(f"\nWrote {out_path}  ({ok} deleted, {skipped} skipped, "
           f"{dups} duplicate(s))")
 
