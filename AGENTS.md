@@ -56,7 +56,8 @@ picture; this file is the working contract.
 
 - stock: 0 deletions. remap: 13 status clears (52 codes hidden).
 - sved: 10 main zeros + 95 dense status clears + 40 zeroed code slots.
-- Full 998-list dry run: 998 would-delete, 0 skipped.
+- Full 998-list dry run: 982 would-delete, 16 skipped (NOOP — stock has 4
+  status bytes already 0x00, hiding 16 codes).
 - stock md5: `fee058eda980db535138662c1b489cc7`.
 
 ## Style

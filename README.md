@@ -129,7 +129,8 @@ the real PNG is missing).
 
 - Tool reproduces remap's 13 status clears with **0 diffs** vs the remap bin,
   and sved's exact 20 changed main bytes.
-- Dry run over the 998-list: 998 would-delete, 0 skipped.
+- Dry run over the 998-list: 982 would-delete, 16 skipped (NOOP — stock has
+  4 status bytes already 0x00, hiding 16 codes).
 - Report expectations: stock 0 deletions; remap 13 clears (52 codes hidden,
   mapped to EGR-off / DPF-off / glow-4159 goals); sved 10 main + dense edits.
 
