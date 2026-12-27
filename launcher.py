@@ -33,6 +33,7 @@ def desktop_entry(project_dir: Path) -> str:
         f"Exec={quote_exec(project_dir / 'InstallLinux.sh')}",
         f"Path={project_dir}",
         f"Icon={project_dir / 'assets' / 'icon.png'}",
+        f"StartupWMClass=R56-DTC-Delete",
         "Terminal=false",
         "Categories=Utility;",
     ]

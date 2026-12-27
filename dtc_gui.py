@@ -1349,6 +1349,7 @@ def _load_icon(root):
 
 def main():
     root = tk.Tk()
+    root.tk.call('wm', 'client', '.', 'R56-DTC-Delete')  # unique WM_CLASS
     _load_icon(root)
     App(root)
     root.mainloop()
