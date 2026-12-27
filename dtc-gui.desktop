@@ -4,5 +4,6 @@ Name=R56 DTC Delete
 Exec="/home/christopher/workik-apps/DTC-delete/InstallLinux.sh"
 Path=/home/christopher/workik-apps/DTC-delete
 Icon=/home/christopher/workik-apps/DTC-delete/assets/icon.png
+StartupWMClass=R56-DTC-Delete
 Terminal=false
 Categories=Utility;
