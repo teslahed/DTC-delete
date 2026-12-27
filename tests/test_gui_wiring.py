@@ -13,7 +13,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 STOCK = ROOT / "stock.bin"
-REMAP = ROOT / "stage1-DPF-EGR-4159-YK10KMXremap.bin"
+REMAP = ROOT / "bin" / "stage1-DPF-EGR-4159-YK10KMXremap.bin"
+REF_NAMES = ("stage1-DPF-EGR-4159-YK10KMXremap.bin",
+             "SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
+             "stage1--YK10KMXorig.bin")
 
 
 def load_gui():
@@ -38,11 +41,14 @@ def app():
 @pytest.fixture(autouse=True)
 def protect_reference_bins():
     """Same lesson as test_cli.protect_stock: a RED run of an unguarded-write
-    test would clobber a baseline. Snapshot the three reference bins and
-    restore them if any run touches them."""
-    gui = load_gui()
-    bins = [ROOT / name for name in gui.REF_BINS]
-    before = {b: b.read_bytes() for b in bins if b.exists()}
+    test would clobber a baseline. Snapshot the three reference bins (bin/)
+    and restore them if any run touches them. Hardcoded names — the safety
+    net must not depend on the code it protects — and loud on missing files:
+    the bin/ move once left this fixture deriving root paths that no longer
+    existed, silently protecting nothing."""
+    bins = [ROOT / "bin" / name for name in REF_NAMES]
+    assert all(b.exists() for b in bins), "reference bins missing from bin/"
+    before = {b: b.read_bytes() for b in bins}
     yield
     for b, data in before.items():
         if b.read_bytes() != data:

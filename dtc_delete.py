@@ -35,9 +35,9 @@ CODE_RE = re.compile(r'[0-9A-Fa-f]{4}')
 # Hard rule (AGENTS.md): the tool only ever writes to a NEW file — never over
 # the input and never over a baseline. Mirrors the GUI's save guards.
 BASELINES = ("stock.bin",
-             "stage1-DPF-EGR-4159-YK10KMXremap.bin",
-             "SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
-             "stage1--YK10KMXorig.bin")
+             "bin/stage1-DPF-EGR-4159-YK10KMXremap.bin",
+             "bin/SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
+             "bin/stage1--YK10KMXorig.bin")
 
 CODE_LO, CODE_HI   = 0xCDE72, 0xCE742   # dense code region [lo, hi)
 STAT_LO, STAT_HI   = 0xCE742, 0xCE85C   # dense status table [lo, hi), 282 bytes

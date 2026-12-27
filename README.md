@@ -119,10 +119,11 @@ the real PNG is missing).
 | `remap_vs_orig_comparison.txt` | named orig-vs-remap diff with tune-goal mapping |
 | `dtc_inventory.txt` | early code inventory (main table list) |
 | `stock.bin` | **baseline — never modify** (md5 `fee058eda980db535138662c1b489cc7`) |
-| `stage1-DPF-EGR-4159-YK10KMXremap.bin` | reference: 13 dense status clears |
-| `SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin` | reference: 10 main zeros + 95 dense clears + 40 zeroed code slots (full tune, ~54% bytes differ) |
-| `stage1--YK10KMXorig.bin` | reference: no DTC changes (= stock in DTC regions) |
-| `decomp/`, `scripts/`, `bin/`, `test_vectors/` | prior reverse-engineering artifacts (decompiled DTC/checksum routines, probe scripts, unpacked sved raw, test vectors) |
+| `bin/stage1-DPF-EGR-4159-YK10KMXremap.bin` | reference: 13 dense status clears |
+| `bin/SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin` | reference: 10 main zeros + 95 dense clears + 40 zeroed code slots (full tune, ~54% bytes differ) |
+| `bin/stage1--YK10KMXorig.bin` | reference: no DTC changes (= stock in DTC regions) |
+| `decomp/`, `scripts/`, `test_vectors/` | prior reverse-engineering artifacts (decompiled DTC/checksum routines, probe scripts, test vectors) |
+| `bin/` | the three reference bins (above) plus user bins and GUI `settings.json` |
 
 ## Verification history
 

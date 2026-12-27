@@ -32,6 +32,26 @@ def protect_stock():
         pytest.fail("stock.bin was modified during a test run — restored")
 
 
+REF_NAMES = ("stage1-DPF-EGR-4159-YK10KMXremap.bin",
+             "SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
+             "stage1--YK10KMXorig.bin")
+
+
+@pytest.fixture(autouse=True)
+def protect_reference_bins():
+    """Snapshot the three bin/ reference bins; restore any that a run
+    touches. Hardcoded and loud on missing files — the safety net must not
+    depend on the code it protects."""
+    bins = [ROOT / "bin" / name for name in REF_NAMES]
+    assert all(b.exists() for b in bins), "reference bins missing from bin/"
+    before = {b: b.read_bytes() for b in bins}
+    yield
+    for b, data in before.items():
+        if b.read_bytes() != data:
+            b.write_bytes(data)  # recovery write; file was already clobbered
+            pytest.fail(f"{b.name} was modified during a test run — restored")
+
+
 def make_bin(path: Path) -> Path:
     """Synthetic dump: main code 0402 at MAIN_LO, dense 4159 at CODE_LO with
     a nonzero status byte."""
@@ -64,6 +84,19 @@ def test_refuses_baseline_targets(tmp_path: Path):
     result = run(str(bin_path), str(stock), "4159")
     assert result.returncode == 2
     assert stock.read_bytes() == before
+
+
+def test_refuses_reference_bins_with_force(tmp_path: Path):
+    """The bin/ move left BASELINES pointing at root paths that no longer
+    exist, so --force (which skips the existing-file guard) could write over
+    a reference bin. Pin the baseline guard on the real files."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    ref = ROOT / "bin" / "stage1-DPF-EGR-4159-YK10KMXremap.bin"
+    before = ref.read_bytes()
+    result = run(str(bin_path), str(ref), "4159", "--force")
+    assert result.returncode == 2
+    assert "baseline" in result.stderr.lower()
+    assert ref.read_bytes() == before
 
 
 def test_rejects_invalid_code_arguments(tmp_path: Path):

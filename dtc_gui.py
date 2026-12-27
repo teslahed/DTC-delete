@@ -505,9 +505,9 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 # GUI additionally refuses these three here. Inputs open read-only, and the
 # tool only ever writes to a NEW user-chosen file — never to any input, under
 # any code path.
-REF_BINS = ("stage1-DPF-EGR-4159-YK10KMXremap.bin",
-            "SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
-            "stage1--YK10KMXorig.bin")
+REF_BINS = ("bin/stage1-DPF-EGR-4159-YK10KMXremap.bin",
+            "bin/SVEDIT_DPF_OFF_EGR_OFF_Reworkfile.bin",
+            "bin/stage1--YK10KMXorig.bin")
 
 
 class App:
