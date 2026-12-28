@@ -416,15 +416,17 @@ def test_note_sidecar_failure_is_friendly(app, tmp_path, monkeypatch):
 
 def test_disabled_main_row_recolors_pink(app):
     """User request: MAIN panel matches dense — disabling recolors pink
-    live, enabling restores the plain row color."""
+    live, enabling restores the row's blue band tag."""
     a, gui, root = app
     a._load(str(STOCK))
     a.main_tree.selection_set("0")
     a.active = "main"
+    assert a.main_tree.item("0", "tags") == ("m0",)   # band alternates m0/m1
+    assert a.main_tree.item("1", "tags") == ("m1",)
     a.disable()
     assert a.main_tree.item("0", "tags") == ("dis",)
     a.enable()
-    assert a.main_tree.item("0", "tags") == ("row",)
+    assert a.main_tree.item("0", "tags") == ("m0",)
 
 
 def test_disabled_dense_row_recolors_pink(app):

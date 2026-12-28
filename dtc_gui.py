@@ -71,9 +71,10 @@ class Row:
     offs: list = field(default_factory=list)  # every occurrence (main codes may repeat)
     group_head: str = ""   # dense only: first nonzero code of the status-byte
                            # group ("----" if the whole group is zero)
-    band: int = 0          # dense only: 0/1 alternating per visible group in
-                           # panel order (48 of 282 status bytes have no listed
-                           # codes, so absolute parity would collide)
+    band: int = 0          # 0/1 alternating band per panel order: dense flips
+                           # per visible group (48 of 282 status bytes have no
+                           # listed codes, so absolute parity would collide),
+                           # main flips per row
 
 
 def build_main_rows(data):
@@ -89,6 +90,8 @@ def build_main_rows(data):
                         name=names.get(code, ""), disabled=False,
                         kind="main", offs=list(offs)))
     rows.sort(key=lambda r: r.off)
+    for i, r in enumerate(rows):   # alternating blue bands, per panel order
+        r.band = i % 2
     return rows
 
 
@@ -128,11 +131,11 @@ def _dense_list_codes():
 
 def main_row_tags(row, work):
     """Treeview tags for one main row: pink 'dis' when every occurrence of
-    the code is zeroed (disabled), else the plain 'row' color (matches the
-    dense panel's pink-for-disabled, user-requested 2026-12-25)."""
+    the code is zeroed (disabled), else the alternating blue band 'm0'/'m1'
+    (user-requested 2026-12-28, mirroring the dense green bands)."""
     if all(work[o] == 0 and work[o + 1] == 0 for o in row.offs):
         return ("dis",)
-    return ("row",)
+    return ("m0",) if row.band == 0 else ("m1",)
 
 
 def dense_row_tags(row, work):
@@ -365,13 +368,16 @@ def save_settings(settings, path=SETTINGS_PATH):
 
 
 # Row-band tag backgrounds, light and dark. Tag NAMES are stable across modes
-# (pure tag functions never change); only the colors swap. Light values are
-# frozen — they are exactly the colors the GUI shipped before dark mode.
-TAG_BG_LIGHT = {"row": "#e8eef7", "g0": "#eaf3ea", "g1": "#d8e6d8",
+# (pure tag functions never change); only the colors swap.
+# Light: alternating blue bands for MAIN rows (user-requested 2026-12-28),
+# greens for enabled dense bands, pinks for disabled — same semantics as dark.
+TAG_BG_LIGHT = {"m0": "#e8eef7", "m1": "#d8e2f0",
+                "g0": "#eaf3ea", "g1": "#d8e6d8",
                 "d0": "#f5d8e2", "d1": "#e3c8d4", "dis": "#f5d8e2"}
-# Dark: blue-gray main accent, dark greens for enabled dense bands, dark pinks
-# for disabled — same semantics as light (green = enabled, pink = disabled).
-TAG_BG_DARK = {"row": "#2e3440", "g0": "#24352a", "g1": "#1c2a21",
+# Dark: blue-gray main accent bands, dark greens for enabled dense bands, dark
+# pinks for disabled — same semantics as light.
+TAG_BG_DARK = {"m0": "#2e3440", "m1": "#252b38",
+               "g0": "#24352a", "g1": "#1c2a21",
                "d0": "#46283a", "d1": "#371f2d", "dis": "#46283a"}
 
 
@@ -514,21 +520,24 @@ class App:
         center.pack(side="top", fill="both", expand=True)
         self.main_tree = self._make_table(
             center, "MAIN P-codes (no status bytes)",
-            ("state", "code", "offset", "name"), (44, 64, 84, 320), bg="#e8eef7")
+            ("state", "code", "offset", "name"), (44, 64, 84, 320))
         self.dense_tree = self._make_table(
             center, "DENSE chassis (934 codes)",
             ("state", "code", "group", "offset", "status", "name"),
-            (44, 64, 64, 84, 64, 320), bg="#eaf3ea")
+            (44, 64, 64, 84, 64, 320))
+        # main rows: alternating blue bands per panel order (user-requested);
+        # pink for disabled (zeroed) rows. Dense rows carry band tags instead.
+        self.main_tree.tag_configure("m0", background="#e8eef7")
+        self.main_tree.tag_configure("m1", background="#d8e2f0")
+        self.main_tree.tag_configure("dis", background="#f5d8e2")
         # alternating bands mark 4-slot group boundaries (user-decided);
-        # dense rows carry a band tag instead of the plain "row" tag.
+        # dense rows carry a band tag instead of a plain row tag.
         self.dense_tree.tag_configure("g0", background="#eaf3ea")
         self.dense_tree.tag_configure("g1", background="#d8e6d8")
         # cleared status byte = disabled rows: two pink shades alternating
         # per visible group, mirroring the green bands (user-decided)
         self.dense_tree.tag_configure("d0", background="#f5d8e2")
         self.dense_tree.tag_configure("d1", background="#e3c8d4")
-        # main panel: single pink for disabled (zeroed) rows (user-requested)
-        self.main_tree.tag_configure("dis", background="#f5d8e2")
         if self._dark_var.get():  # persisted dark mode applies at startup
             self._apply_dark(True)
         # right-click opens the row context menu (disable/enable/restore/copy)
@@ -579,12 +588,12 @@ class App:
         else:
             style.theme_use(self._base_theme)
         bg = tag_backgrounds(dark)
-        for tag in ("row", "dis"):
+        for tag in ("m0", "m1", "dis"):
             self.main_tree.tag_configure(tag, background=bg[tag])
-        for tag in ("row", "g0", "g1", "d0", "d1"):
+        for tag in ("g0", "g1", "d0", "d1"):
             self.dense_tree.tag_configure(tag, background=bg[tag])
 
-    def _make_table(self, parent, title, columns, widths, bg=None, wire=True):
+    def _make_table(self, parent, title, columns, widths, wire=True):
         frame = ttk.LabelFrame(parent, text=title, padding=2)
         tree = ttk.Treeview(frame, columns=columns, show="headings",
                             selectmode="extended")
@@ -595,8 +604,6 @@ class App:
         tree.configure(yscrollcommand=vsb.set)
         tree.pack(side="left", fill="both", expand=True)
         vsb.pack(side="right", fill="y")
-        if bg:  # visually distinct accents per panel (user-decided)
-            tree.tag_configure("row", background=bg)
         if wire:
             tree.bind("<<TreeviewSelect>>", self._on_select)
             tree.bind("<FocusIn>", self._on_focus)
@@ -762,7 +769,7 @@ class App:
                 # tags too: a toggle must recolor the row live (pink <-> band)
                 tree.item(iid, values=vals, tags=dense_row_tags(row, self.work))
             else:
-                # main rows recolor live too: pink when zeroed, else "row"
+                # main rows recolor live too: pink when zeroed, else blue band
                 tree.item(iid, values=vals, tags=main_row_tags(row, self.work))
 
     def _refresh_all(self, rows):

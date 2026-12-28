@@ -192,18 +192,22 @@ def test_stock_dense_status_distribution_anchor():
     assert sum(1 for v in vals if v == 0) == 5
 
 
-def test_main_row_tags_pink_when_zeroed():
-    """User request: disabled MAIN rows recolor pink like dense rows.
-    Main disable zeroes every code occurrence; all-zero -> 'dis', else 'row'."""
+def test_main_row_tags_alternate_blue_bands():
+    """User request: MAIN panel rows alternate two blue shades (m0/m1) like
+    the dense green bands, flipping per panel order; zeroed rows stay pink."""
     gui = load_gui()
     data = STOCK.read_bytes()
-    row = gui.build_main_rows(data)[0]
+    rows = gui.build_main_rows(data)
+    assert [r.band for r in rows] == [i % 2 for i in range(len(rows))]
     work = bytearray(data)
-    assert gui.main_row_tags(row, work) == ("row",)
-    for o in row.offs:
+    row0 = rows[0]                      # band 0 -> m0
+    assert gui.main_row_tags(row0, work) == ("m0",)
+    row1 = rows[1]                      # band 1 -> m1
+    assert gui.main_row_tags(row1, work) == ("m1",)
+    for o in row0.offs:
         work[o] = 0
         work[o + 1] = 0
-    assert gui.main_row_tags(row, work) == ("dis",)
+    assert gui.main_row_tags(row0, work) == ("dis",)
 
 
 def test_dense_bands_alternate_per_visible_group():
@@ -327,11 +331,11 @@ def test_settings_save_leaves_no_temp_file(tmp_path):
 
 
 def test_tag_backgrounds_light_matches_current_colors():
-    """Light mode is frozen: the dict must carry exactly the colors the GUI
-    already ships, so the toggle can never change light-mode appearance."""
+    """Light mode colors: main blue bands m0/m1 (alternating, user request),
+    dense green bands, pink disabled — the toggle must never drift them."""
     gui = load_gui()
     tags = gui.tag_backgrounds(False)
-    assert tags["row"] == "#e8eef7"
+    assert tags["m0"] == "#e8eef7" and tags["m1"] == "#d8e2f0"
     assert tags["g0"] == "#eaf3ea" and tags["g1"] == "#d8e6d8"
     assert tags["d0"] == "#f5d8e2" and tags["d1"] == "#e3c8d4"
     assert tags["dis"] == "#f5d8e2"
@@ -340,5 +344,5 @@ def test_tag_backgrounds_light_matches_current_colors():
 def test_tag_backgrounds_dark_recolors_every_tag():
     gui = load_gui()
     light, dark = gui.tag_backgrounds(False), gui.tag_backgrounds(True)
-    assert set(dark) == set(light) == {"row", "g0", "g1", "d0", "d1", "dis"}
+    assert set(dark) == set(light) == {"m0", "m1", "g0", "g1", "d0", "d1", "dis"}
     assert all(dark[t] != light[t] for t in light)
