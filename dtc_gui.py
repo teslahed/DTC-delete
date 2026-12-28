@@ -207,61 +207,6 @@ def restore_all(b, undo):
     return len(undo)
 
 
-def parse_code_list(path):
-    """Codes from a list file — scans each line's tokens from the END and
-    takes the first 4-hex-digit token ('#' comments). Dedupes
-    case-insensitively, order-preserving. OSError / UnicodeDecodeError
-    propagate for the GUI to report."""
-    codes, seen = [], set()
-    with open(path, encoding="utf-8") as f:
-        lines = f.readlines()
-    for line in lines:
-        line = line.split('#')[0].strip()
-        if not line:
-            continue
-        for tok in reversed(line.split()):
-            if CODE_RE.fullmatch(tok):
-                key = tok.upper()
-                if key not in seen:
-                    seen.add(key)
-                    codes.append(tok)
-                break
-    return codes
-
-
-def plan_batch_delete(data, codes):
-    """(code, action, detail) per code via dtc_delete.delete's dry run —
-    the canonical semantics shared with the CLI (dense/main/noop/None)."""
-    return [(code, *delete(data, code, dry=True)) for code in codes]
-
-
-def apply_batch_delete(b, codes, undo):
-    """Mutate b in place mirroring delete() non-dry: dense nonzero status ->
-    clear (undo keyed by status offset); main -> zero every occurrence with
-    per-byte undo (toggle_main semantics); noop/absent -> no write. Returns
-    the count of codes changed. Undo entries are plain byte offsets, so
-    restore_all recovers the original image."""
-    dense, main = scan(b)
-    changed = 0
-    for code in codes:
-        v = int(code, 16)
-        if v in dense:
-            st = status_for(dense[v])
-            if b[st]:
-                undo.setdefault(st, b[st])
-                b[st] = 0
-                changed += 1
-        elif v in main:
-            for o in main[v]:
-                if b[o] or b[o + 1]:
-                    undo.setdefault(o, b[o])
-                    undo.setdefault(o + 1, b[o + 1])
-                    b[o] = 0
-                    b[o + 1] = 0
-            changed += 1
-    return changed
-
-
 @dataclass
 class Diff:
     kind: str  # "code" | "status"
@@ -611,8 +556,6 @@ class App:
         ttk.Button(self.bottom, text="Restore from stock",
                    command=self.restore_stock).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Undo all", command=self._undo_all).pack(side="left", padx=4)
-        ttk.Button(self.bottom, text="Batch delete from list…",
-                   command=self._batch_delete).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Clear compares",
                    command=self._reset_compare).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Save as…", command=self.save).pack(side="right")
@@ -905,50 +848,6 @@ class App:
             if len(fails) > 1:
                 base += f" (+{len(fails) - 1} more)"
         self.status_var.set(base)
-
-    def _batch_delete(self):
-        """Audit C4: delete many codes from a list file, with a preview.
-        Mirrors the CLI's delete semantics (dtc_delete.delete) exactly:
-        dense -> clear status, main -> zero every occurrence, noop/absent
-        skipped. Edits live in self.work only; undo records every byte."""
-        if not self.work:
-            self.status_var.set("open a file first")
-            return
-        path = filedialog.askopenfilename(
-            title="Code list to delete (read-only)",
-            filetypes=[("Text", "*.txt"), ("All files", "*")])
-        if not path:
-            return
-        try:
-            codes = parse_code_list(path)
-        except (OSError, UnicodeDecodeError) as e:
-            messagebox.showerror("Batch delete", f"Cannot read list file: {e}")
-            return
-        if not codes:
-            messagebox.showinfo("Batch delete", "No codes found in the list file")
-            return
-        plan = plan_batch_delete(self.work, codes)
-        counts = {"dense": 0, "main": 0, "noop": 0}
-        skips = 0
-        for _, action, _ in plan:
-            if action is None:
-                skips += 1
-            else:
-                counts[action] += 1
-        head = (f"{counts['dense']} dense group clear(s), {counts['main']} main "
-                f"code(s), {counts['noop']} already hidden, {skips} not present.\n")
-        lines = "\n".join(detail for _, action, detail in plan
-                           if action in ("dense", "main"))
-        preview = head + ("\n" + lines if lines else "") + "\nApply to the session?"
-        if not messagebox.askyesno("Batch delete", preview):
-            self.status_var.set("batch delete cancelled")
-            return
-        n = apply_batch_delete(self.work, codes, self.undo)
-        self.rows["main"] = build_main_rows(self.work)
-        self.rows["dense"] = build_dense_rows(self.work)
-        self._fill(self.search_var.get())
-        self.status_var.set(f"batch delete: {n} of {len(codes)} code(s) changed; "
-                            f"undo {len(self.undo)}")
 
     def restore_stock(self):
         """Dense: apply the stock status byte. Main: stock.bin carries no

@@ -267,51 +267,6 @@ def test_dense_row_tags_pink_when_disabled():
     assert gui.dense_row_tags(other, work)[0] != gui.dense_row_tags(row, work)[0]
 
 
-def test_parse_code_list_mirrors_cli_scanning(tmp_path):
-    """Audit C4: GUI list parsing scans tokens from the END of each line,
-    takes the first 4-hex token, '#' comments, dedupes case-insensitively."""
-    gui = load_gui()
-    f = tmp_path / "codes.txt"
-    f.write_text("# header\n"
-                 "4159\n"
-                 "Some name 0x0CDE72 4159 signal\n"
-                 "p0001\n"          # 5 chars — not a code token
-                 "4159\n"           # duplicate
-                 "0abc\n")          # distinct (lowercase kept as-is)
-    assert gui.parse_code_list(str(f)) == ["4159", "0abc"]
-
-
-def test_parse_code_list_rejects_non_utf8(tmp_path):
-    gui = load_gui()
-    f = tmp_path / "bad.txt"
-    f.write_bytes(b"\xff\xfe 4159\n")
-    with pytest.raises(UnicodeDecodeError):
-        gui.parse_code_list(str(f))
-
-
-def test_plan_and_apply_batch_delete():
-    """Batch delete mirrors dtc_delete.delete semantics exactly; undo entries
-    are plain byte offsets so restore_all recovers the original image."""
-    gui = load_gui()
-    data = STOCK.read_bytes()
-    dense, main = gui.scan(data)
-    v_dense = next(v for v, o in dense.items() if data[gui.status_for(o)])
-    v_noop = next(v for v, o in dense.items() if data[gui.status_for(o)] == 0)
-    v_main = next(iter(main))
-    absent = next(v for v in range(0x10000) if v not in dense and v not in main)
-    codes = [f"{v_dense:04X}", f"{v_main:04X}", f"{v_noop:04X}", f"{absent:04X}"]
-    plan = gui.plan_batch_delete(data, codes)
-    assert [action for _, action, _ in plan] == ["dense", "main", "noop", None]
-    work = bytearray(data)
-    undo = {}
-    assert gui.apply_batch_delete(work, codes, undo) == 2
-    assert work[gui.status_for(dense[v_dense])] == 0
-    assert work[gui.status_for(dense[v_noop])] == 0   # untouched, was already 0
-    assert all(work[o] == 0 and work[o + 1] == 0 for o in main[v_main])
-    gui.restore_all(work, undo)
-    assert bytes(work) == data
-
-
 def test_non_dtc_slots_counts_and_values():
     """Audit C10: 1128 dense slots minus the 934 listed = 194 non-DTC slots,
     values read from the data (read-only view material)."""

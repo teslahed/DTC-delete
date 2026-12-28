@@ -115,7 +115,7 @@ the real PNG is missing).
 | File | Role |
 |---|---|
 | `dtc_delete.py` | the deletion tool (code-value driven) |
-| `dtc_gui.py` | tkinter GUI: browse/toggle MAIN+DENSE DTCs, name search, context menu + notes sidecar, group disable, batch delete from list, multi-bin compare + CSV export, status + non-DTC viewers, undo-all, dark-mode toggle (settings.json), save-as new file (pure core testable headless) |
+| `dtc_gui.py` | tkinter GUI: browse/toggle MAIN+DENSE DTCs, name search, context menu + notes sidecar, group disable, multi-bin compare + CSV export, status + non-DTC viewers, undo-all, dark-mode toggle (settings.json), save-as new file (pure core testable headless) |
 | `InstallLinux.sh` / `InstallWindows.bat` | check python3+tkinter, build icons, offer shortcuts, start the GUI |
 | `launcher.py` | per-machine shortcut creation (root/menu/Desktop; Yes/No dialogs; failure never blocks the app) |
 | `tools/make_icons.py` | builds `assets/icon.ico` from `assets/icon.png` (stdlib only); generates a default PNG until the real icon arrives |
