@@ -21,6 +21,7 @@ Usage:
     python3 dtc_delete.py input.bin output.bin --list codes.txt
     python3 dtc_delete.py input.bin output.bin --list codes.txt --dry-run
     python3 dtc_delete.py input.bin output.bin CODE... --emit-patch p.patch
+    python3 dtc_delete.py --apply-patch p.patch input.bin output.bin
 
 Output must be a NEW file; --force allows overwriting an existing output.
 CODE is a 4-hex-digit DTC value, e.g. 4159, 0402.
@@ -140,6 +141,47 @@ def format_patch(original, data, in_path):
     return "\n".join(lines) + "\n"
 
 
+class PatchError(Exception):
+    """Malformed patch file."""
+
+
+def parse_patch(text):
+    """Parse patch text -> list of (offset, old, new). Raises PatchError on
+    anything malformed. Comments (#...) and blank lines are ignored; the
+    version header must be the first non-blank line."""
+    entries, seen = [], set()
+    version_seen = False
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith('#'):
+            if not version_seen:
+                if line == "# DTC-delete patch v1":
+                    version_seen = True
+                elif line.startswith("# DTC-delete patch"):
+                    raise PatchError(f"line {lineno}: unsupported patch "
+                                     f"version (expected v1)")
+            continue
+        body = line.split('#')[0].strip()
+        m = re.fullmatch(r'([0-9A-Fa-f]{6})\s+([0-9A-Fa-f]{2})\s+'
+                         r'([0-9A-Fa-f]{2})', body)
+        if not m:
+            raise PatchError(f"line {lineno}: malformed change line "
+                             f"{line!r}")
+        off, old, new = (int(g, 16) for g in m.groups())
+        if old == new:
+            raise PatchError(f"line {lineno}: old == new (0x{old:02X}) "
+                             f"at {off:06X}")
+        if off in seen:
+            raise PatchError(f"line {lineno}: duplicate offset {off:06X}")
+        seen.add(off)
+        entries.append((off, old, new))
+    if not version_seen:
+        raise PatchError("missing '# DTC-delete patch v1' header")
+    return entries
+
+
 def load_codes(list_file, extra):
     """Collect code values. From a list file, scan each line's tokens from the
     end and take the first 4-hex-digit token (handles plain lists, 'offset  code'
@@ -194,6 +236,15 @@ def main():
         emit_patch = argv[i + 1]
         argv = argv[:i] + argv[i + 2:]
 
+    apply_patch = None
+    if "--apply-patch" in argv:
+        i = argv.index("--apply-patch")
+        if i + 1 >= len(argv):
+            print("--apply-patch needs a patch path argument", file=sys.stderr)
+            sys.exit(2)
+        apply_patch = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+
     if len(argv) < 2:
         print(__doc__)
         sys.exit(1)
@@ -221,13 +272,31 @@ def main():
         sys.exit(2)
 
     extra = argv[2:]
-    for code in extra:
-        if not CODE_RE.fullmatch(code):
-            print(f"Invalid code {code!r}: expected a 4-hex-digit code "
-                  f"(e.g. 4159).", file=sys.stderr)
+    entries = None
+    if apply_patch:
+        if list_file or extra or emit_patch:
+            print("--apply-patch cannot be combined with --list, code "
+                  "arguments or --emit-patch.", file=sys.stderr)
             sys.exit(2)
+        try:
+            with open(apply_patch, encoding="utf-8") as f:
+                patch_text = f.read()
+        except (OSError, UnicodeDecodeError) as e:
+            print(f"Cannot read patch {apply_patch}: {e}", file=sys.stderr)
+            sys.exit(2)
+        try:
+            entries = parse_patch(patch_text)
+        except PatchError as e:
+            print(f"Invalid patch: {e}", file=sys.stderr)
+            sys.exit(2)
+    else:
+        for code in extra:
+            if not CODE_RE.fullmatch(code):
+                print(f"Invalid code {code!r}: expected a 4-hex-digit code "
+                      f"(e.g. 4159).", file=sys.stderr)
+                sys.exit(2)
 
-    codes = load_codes(list_file, extra)
+        codes = load_codes(list_file, extra)
 
     with open(in_path, "rb") as f:
         data = bytearray(f.read())
@@ -247,6 +316,48 @@ def main():
         print(f"{in_path} has no codes in the DTC regions (main and dense) — "
               f"not a valid EDC16 dump.", file=sys.stderr)
         sys.exit(2)
+
+    if entries is not None:
+        # Strict verification: every `old` byte must match, or nothing is
+        # written. Already-applied bytes are reported, not double-counted.
+        mismatches, applied, already = [], 0, 0
+        for off, old, new in entries:
+            if off >= len(data):
+                mismatches.append((off, None, old, new))
+                continue
+            cur = data[off]
+            if cur == old:
+                data[off] = new
+                applied += 1
+            elif cur == new:
+                already += 1
+                print(f"  ALREADY-APPLIED {off:06X} already 0x{new:02X}")
+            else:
+                mismatches.append((off, cur, old, new))
+        if mismatches:
+            for off, cur, old, _new in mismatches:
+                has = ("beyond end of bin" if cur is None
+                       else f"has 0x{cur:02X}")
+                print(f"  MISMATCH {off:06X}: {has}, expected 0x{old:02X}",
+                      file=sys.stderr)
+            print(f"Aborted: {len(mismatches)} mismatch(es) — nothing "
+                  f"written.", file=sys.stderr)
+            sys.exit(2)
+        if dry:
+            for off, old, new in entries:
+                print(f"  WOULD-APPLY {off:06X} 0x{old:02X}->0x{new:02X}")
+            print(f"\nDry run: {applied} would apply, {already} "
+                  f"already-applied. No file written.")
+            return
+        try:
+            with open(out_path, "wb") as f:
+                f.write(data)
+        except OSError as e:
+            print(f"Cannot write output {out_path}: {e}", file=sys.stderr)
+            sys.exit(2)
+        print(f"\nWrote {out_path} ({applied} applied, {already} "
+              f"already-applied)")
+        return
 
     ok = skipped = dups = 0
     seen = set()

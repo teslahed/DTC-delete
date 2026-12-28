@@ -119,3 +119,72 @@ def test_emit_patch_needs_argument(tmp_path: Path):
                  "--emit-patch")
     assert result.returncode == 2
     assert "--emit-patch" in result.stderr
+
+
+# --- Task 2: --apply-patch --------------------------------------------------
+
+def test_apply_patch_reproduces_direct_run(tmp_path: Path):
+    """Round-trip anchor: a patch emitted from stock.bin, applied to stock,
+    reproduces the direct CLI run byte-for-byte."""
+    stock = ROOT / "stock.bin"
+    patch, direct = tmp_path / "p.patch", tmp_path / "direct.bin"
+    r = run(str(stock), str(direct), "4159", "0402",
+            "--emit-patch", str(patch))
+    assert r.returncode == 0, r.stderr
+    applied = tmp_path / "applied.bin"
+    r = run("--apply-patch", str(patch), str(stock), str(applied))
+    assert r.returncode == 0, r.stderr
+    assert applied.read_bytes() == direct.read_bytes()
+
+
+def test_apply_patch_already_applied(tmp_path: Path):
+    """Applying an emitted patch to the already-edited bin: every line is
+    ALREADY-APPLIED, output is still written and equals its input."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    # Keep a second main code so the edited copy still passes the geometry
+    # gate (zeroing 0402 would otherwise empty the synthetic main region).
+    data = bytearray(bin_path.read_bytes())
+    data[MAIN_LO + 20:MAIN_LO + 22] = bytes((0x12, 0x34))
+    bin_path.write_bytes(bytes(data))
+    patch, out1 = tmp_path / "p.patch", tmp_path / "out1.bin"
+    r = run(str(bin_path), str(out1), "4159", "0402",
+            "--emit-patch", str(patch))
+    assert r.returncode == 0, r.stderr
+    out2 = tmp_path / "out2.bin"
+    r = run("--apply-patch", str(patch), str(out1), str(out2))
+    assert r.returncode == 0, r.stderr
+    assert "ALREADY-APPLIED" in r.stdout
+    assert "0 applied, 3 already-applied" in r.stdout
+    assert out2.read_bytes() == out1.read_bytes()
+
+
+def test_apply_patch_mismatch_aborts_and_writes_nothing(tmp_path: Path):
+    """Two divergent bytes -> exit 2, both offsets listed, no output file."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = tmp_path / "p.patch"
+    r = run(str(bin_path), str(tmp_path / "out1.bin"), "4159", "0402",
+            "--emit-patch", str(patch))
+    assert r.returncode == 0, r.stderr
+    fresh = tmp_path / "fresh.bin"
+    data = bytearray(bin_path.read_bytes())
+    data[STAT_LO] = 0x07          # was 0x06
+    data[MAIN_LO] = 0x05          # was 0x04
+    fresh.write_bytes(bytes(data))
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(fresh), str(out))
+    assert r.returncode == 2
+    assert "0CE742" in r.stderr and "0CD740" in r.stderr
+    assert not out.exists()
+
+
+def test_apply_patch_dry_run_writes_nothing(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = tmp_path / "p.patch"
+    r = run(str(bin_path), str(tmp_path / "out1.bin"), "4159", "0402",
+            "--emit-patch", str(patch))
+    assert r.returncode == 0, r.stderr
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(bin_path), str(out), "--dry-run")
+    assert r.returncode == 0, r.stderr
+    assert not out.exists()
+    assert "0CE742" in r.stdout
