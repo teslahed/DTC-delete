@@ -20,11 +20,14 @@ Usage:
     python3 dtc_delete.py input.bin output.bin CODE [CODE ...]
     python3 dtc_delete.py input.bin output.bin --list codes.txt
     python3 dtc_delete.py input.bin output.bin --list codes.txt --dry-run
+    python3 dtc_delete.py input.bin output.bin CODE... --emit-patch p.patch
 
 Output must be a NEW file; --force allows overwriting an existing output.
 CODE is a 4-hex-digit DTC value, e.g. 4159, 0402.
 """
 
+import datetime
+import hashlib
 import os
 import sys
 import re
@@ -106,6 +109,37 @@ def delete(data, code, dry=False):
     return (None, f"{code} not present in main or dense region")
 
 
+def change_comment(original, o):
+    """Best-effort label for a changed byte: the code it belongs to."""
+    if STAT_LO <= o < STAT_HI:
+        base = CODE_LO + ((o - STAT_LO) // 4) * 8
+        for k in range(4):
+            code = u16(original, base + 2 * k)
+            if code:
+                return f"{code:04X} dense status-clear"
+        return "dense status-clear"
+    if MAIN_LO <= o < MAIN_HI:
+        return f"{u16(original, o & ~1):04X} main zero"
+    return "byte change"
+
+
+def format_patch(original, data, in_path):
+    """Human-readable patch text for every byte change original->data:
+    header (version, source md5, date, count) then `offset old new  # comment`
+    lines. Offsets are 6 hex digits, bytes 2."""
+    changes = [(o, original[o], data[o]) for o in range(len(original))
+               if original[o] != data[o]]
+    lines = [
+        "# DTC-delete patch v1",
+        f"# source: {in_path} md5 {hashlib.md5(original).hexdigest()}",
+        f"# generated: {datetime.date.today().isoformat()}",
+        f"# {len(changes)} changes",
+    ]
+    for o, old, new in changes:
+        lines.append(f"{o:06X} {old:02X} {new:02X}  # {change_comment(original, o)}")
+    return "\n".join(lines) + "\n"
+
+
 def load_codes(list_file, extra):
     """Collect code values. From a list file, scan each line's tokens from the
     end and take the first 4-hex-digit token (handles plain lists, 'offset  code'
@@ -151,6 +185,15 @@ def main():
         list_file = argv[i + 1]
         argv = argv[:i] + argv[i + 2:]
 
+    emit_patch = None
+    if "--emit-patch" in argv:
+        i = argv.index("--emit-patch")
+        if i + 1 >= len(argv):
+            print("--emit-patch needs a patch path argument", file=sys.stderr)
+            sys.exit(2)
+        emit_patch = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+
     if len(argv) < 2:
         print(__doc__)
         sys.exit(1)
@@ -188,6 +231,7 @@ def main():
 
     with open(in_path, "rb") as f:
         data = bytearray(f.read())
+    original = bytes(data)   # snapshot for --emit-patch diffs
 
     # Same gate as the GUI open path (review #2, bugcheck #3): refuse before
     # scan() can index out of range, and refuse files whose code regions are
@@ -226,7 +270,20 @@ def main():
     if dry:
         print(f"\nDry run: {ok} would delete, {skipped} skipped, "
               f"{dups} duplicate(s). No file written.")
+        if emit_patch:
+            # Dry runs don't mutate `data`, so simulate the edits on a copy
+            # to preview the patch. Dedupe is irrelevant for a byte diff.
+            sim = bytearray(original)
+            for code in codes:
+                delete(sim, code, dry=False)
+            print("\nPatch (dry-run, not written):")
+            print(format_patch(original, sim, in_path), end="")
         return
+
+    if emit_patch and os.path.exists(emit_patch) and not force:
+        print(f"Refusing to overwrite existing patch ({emit_patch}) — choose "
+              f"a NEW patch path, or pass --force.", file=sys.stderr)
+        sys.exit(2)
 
     try:
         with open(out_path, "wb") as f:
@@ -234,6 +291,13 @@ def main():
     except OSError as e:
         print(f"Cannot write output {out_path}: {e}", file=sys.stderr)
         sys.exit(2)
+    if emit_patch:
+        try:
+            with open(emit_patch, "w", encoding="utf-8") as f:
+                f.write(format_patch(original, data, in_path))
+        except OSError as e:
+            print(f"Cannot write patch {emit_patch}: {e}", file=sys.stderr)
+            sys.exit(2)
     print(f"\nWrote {out_path}  ({ok} deleted, {skipped} skipped, "
           f"{dups} duplicate(s))")
 
