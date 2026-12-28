@@ -18,8 +18,7 @@ verified byte-for-byte):
 
 Usage:
     python3 dtc_delete.py input.bin output.bin CODE [CODE ...]
-    python3 dtc_delete.py input.bin output.bin --list codes.txt
-    python3 dtc_delete.py input.bin output.bin --list codes.txt --dry-run
+    python3 dtc_delete.py input.bin output.bin CODE [CODE ...] --dry-run
     python3 dtc_delete.py input.bin output.bin CODE... --emit-patch p.patch
     python3 dtc_delete.py --apply-patch p.patch input.bin output.bin
 
@@ -185,50 +184,12 @@ def parse_patch(text):
     return entries
 
 
-def load_codes(list_file, extra):
-    """Collect code values. From a list file, scan each line's tokens from the
-    end and take the first 4-hex-digit token (handles plain lists, 'offset  code'
-    rows, 'offset code type' rows, and 'P 0001'/'C 4000' inventory rows).
-    '#' starts a comment."""
-    codes = []
-    if list_file:
-        try:
-            with open(list_file, encoding="utf-8") as f:
-                lines = f.readlines()
-        except OSError as e:                       # missing/unreadable file
-            print(f"Cannot read list file {list_file}: {e}", file=sys.stderr)
-            sys.exit(2)
-        except UnicodeDecodeError as e:            # non-UTF8 list bytes
-            print(f"List file {list_file} is not valid UTF-8: {e}",
-                  file=sys.stderr)
-            sys.exit(2)
-        for line in lines:
-            line = line.split('#')[0].strip()
-            if not line:
-                continue
-            for tok in reversed(line.split()):
-                if CODE_RE.fullmatch(tok):
-                    codes.append(tok)
-                    break
-    codes.extend(extra)
-    return codes
-
-
 def main():
     argv = sys.argv[1:]
     dry = "--dry-run" in argv
     argv = [a for a in argv if a != "--dry-run"]
     force = "--force" in argv
     argv = [a for a in argv if a != "--force"]
-
-    list_file = None
-    if "--list" in argv:
-        i = argv.index("--list")
-        if i + 1 >= len(argv):
-            print("--list needs a file argument", file=sys.stderr)
-            sys.exit(2)
-        list_file = argv[i + 1]
-        argv = argv[:i] + argv[i + 2:]
 
     emit_patch = None
     if "--emit-patch" in argv:
@@ -277,9 +238,9 @@ def main():
     extra = argv[2:]
     entries = None
     if apply_patch:
-        if list_file or extra or emit_patch:
-            print("--apply-patch cannot be combined with --list, code "
-                  "arguments or --emit-patch.", file=sys.stderr)
+        if extra or emit_patch:
+            print("--apply-patch cannot be combined with code arguments "
+                  "or --emit-patch.", file=sys.stderr)
             sys.exit(2)
         try:
             with open(apply_patch, encoding="utf-8") as f:
@@ -299,7 +260,7 @@ def main():
                       f"(e.g. 4159).", file=sys.stderr)
                 sys.exit(2)
 
-        codes = load_codes(list_file, extra)
+        codes = list(extra)
 
     with open(in_path, "rb") as f:
         data = bytearray(f.read())

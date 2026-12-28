@@ -268,8 +268,8 @@ def test_dense_row_tags_pink_when_disabled():
 
 
 def test_parse_code_list_mirrors_cli_scanning(tmp_path):
-    """Audit C4: GUI list parsing must match dtc_delete.load_codes scanning
-    (END tokens, first 4-hex, '#' comments) and dedupe case-insensitively."""
+    """Audit C4: GUI list parsing scans tokens from the END of each line,
+    takes the first 4-hex token, '#' comments, dedupes case-insensitively."""
     gui = load_gui()
     f = tmp_path / "codes.txt"
     f.write_text("# header\n"

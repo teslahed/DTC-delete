@@ -299,16 +299,10 @@ def test_apply_patch_dry_run_mismatch_aborts(tmp_path: Path):
     assert not out.exists()
 
 
-def test_apply_patch_rejects_list_or_codes(tmp_path: Path):
+def test_apply_patch_rejects_codes_and_emit(tmp_path: Path):
     bin_path = make_bin(tmp_path / "in.bin")
     patch = write_patch(tmp_path, VALID_PATCH)
     out = tmp_path / "out.bin"
-    lst = tmp_path / "codes.txt"
-    lst.write_text("4159\n")
-    r = run("--apply-patch", str(patch), str(bin_path), str(out),
-            "--list", str(lst))
-    assert r.returncode == 2
-    assert "cannot be combined" in r.stderr.lower()
     r = run("--apply-patch", str(patch), str(bin_path), str(out), "4159")
     assert r.returncode == 2
     assert "cannot be combined" in r.stderr.lower()

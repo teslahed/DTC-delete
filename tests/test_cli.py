@@ -106,11 +106,15 @@ def test_rejects_invalid_code_arguments(tmp_path: Path):
     assert "4-hex" in result.stderr
 
 
-def test_missing_list_argument_is_friendly(tmp_path: Path):
+def test_list_flag_is_gone(tmp_path: Path):
+    """Whole-list mode was cut (surgical few-codes tool only): --list is now
+    just an invalid code argument."""
     bin_path = make_bin(tmp_path / "in.bin")
-    result = run(str(bin_path), str(tmp_path / "out.bin"), "--list")
+    lst = tmp_path / "codes.txt"
+    lst.write_text("4159\n")
+    result = run(str(bin_path), str(tmp_path / "out.bin"), "--list", str(lst))
     assert result.returncode == 2
-    assert "--list" in result.stderr
+    assert "Invalid code" in result.stderr
 
 
 def test_refuses_short_input(tmp_path: Path):
@@ -133,14 +137,7 @@ def test_refuses_non_edc_input(tmp_path: Path):
     assert "no codes in the DTC regions" in result.stderr
 
 
-def test_missing_list_file_exits_2(tmp_path: Path):
-    """Review #4: --list on a missing file must exit 2 with a message,
-    not an unhandled FileNotFoundError traceback."""
-    bin_path = make_bin(tmp_path / "in.bin")
-    result = run(str(bin_path), str(tmp_path / "out.bin"),
-                 "--list", str(tmp_path / "nope.txt"))
-    assert result.returncode == 2
-    assert "Cannot read list file" in result.stderr
+
 
 
 def test_refuses_existing_output(tmp_path: Path):

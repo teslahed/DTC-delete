@@ -47,9 +47,6 @@ lever.
 python3 dtc_delete.py input.bin output.bin 4159 0402 --dry-run
 python3 dtc_delete.py input.bin output.bin 4159 0402
 
-# whole list (editable_dtc_list.txt: 998 codes; dense list: 934)
-python3 dtc_delete.py input.bin output.bin --list editable_dtc_list.txt --dry-run
-
 # patch mode: record every byte change as a reusable patch, then re-apply
 # it to a fresh read with strict per-byte verification (aborts on mismatch)
 python3 dtc_delete.py input.bin output.bin 4159 0402 --emit-patch edits.patch
@@ -57,8 +54,8 @@ python3 dtc_delete.py --apply-patch edits.patch fresh_read.bin output.bin --dry-
 ```
 
 Codes not present in either region are reported `SKIP` and never written.
-`--list` lines are parsed from the end: the first 4-hex-digit token is the
-code (names/type may precede it; `#` starts a comment). Files too small for
+The tool is deliberately surgical: a few codes per run, no whole-list mode.
+Files too small for
 the DTC regions or with no codes in them are refused (exit 2). The output
 must be a NEW file — an existing output is refused unless `--force` is
 passed. Deleting an already-hidden dense code reports `NOOP`, not a delete.
@@ -125,8 +122,7 @@ the real PNG is missing).
 | `tests/test_launcher.py` | launcher tests (Linux-only; pytest via `pytest.ini` → `tests/`) |
 | `find_dtcs.py` | occurrence finder with context |
 | `dtc_names.csv` | name snapshot: `code,name,source` — 789/998 named (520 manual car-verified, 207 ISTA, 62 MyPuppyD dictionary; ISTA code prefixes stripped) |
-| `dense_cluster_dtc_list.txt` | 934 chassis DTCs: `name  offset CODE signal|electrical`, grouped by high byte; also the report's 934-code basis |
-| `editable_dtc_list.txt` | 998 codes (64 main + 934 dense), names prepended |
+| `dense_cluster_dtc_list.txt` | 934 chassis DTCs: `name  offset CODE signal|electrical`, grouped by high byte; also the report's 934-code basis and the GUI's row list |
 | `dtc_report.txt` | presence/deletion report of all bins vs `stock.bin`, named cleared groups |
 | `remap_vs_orig_comparison.txt` | named orig-vs-remap diff with tune-goal mapping |
 | `dtc_inventory.txt` | early code inventory (main table list) |
@@ -141,8 +137,8 @@ the real PNG is missing).
 
 - Tool reproduces remap's 13 status clears with **0 diffs** vs the remap bin,
   and sved's exact 20 changed main bytes.
-- Dry run over the 998-list: 982 would-delete, 16 skipped (NOOP — stock has
-  4 status bytes already 0x00, hiding 16 codes).
+- Stock has 4 status bytes already 0x00 (16 dense codes hidden at factory);
+  deleting them reports `NOOP`, not a delete.
 - Report expectations: stock 0 deletions; remap 13 clears (52 codes hidden,
   mapped to EGR-off / DPF-off / glow-4159 goals); sved 10 main + dense edits.
 

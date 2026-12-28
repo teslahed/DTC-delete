@@ -208,10 +208,10 @@ def restore_all(b, undo):
 
 
 def parse_code_list(path):
-    """Codes from a list file — mirrors dtc_delete.load_codes scanning
-    (tokens from the END of each line, first 4-hex token, '#' comments).
-    Dedupes case-insensitively, order-preserving. OSError /
-    UnicodeDecodeError propagate for the GUI to report (the CLI exits)."""
+    """Codes from a list file — scans each line's tokens from the END and
+    takes the first 4-hex-digit token ('#' comments). Dedupes
+    case-insensitively, order-preserving. OSError / UnicodeDecodeError
+    propagate for the GUI to report."""
     codes, seen = [], set()
     with open(path, encoding="utf-8") as f:
         lines = f.readlines()
