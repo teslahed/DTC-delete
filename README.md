@@ -9,9 +9,9 @@ byte-for-byte against the stock baseline and two real tuned reference bins.
 
 | Region | Range | Contents |
 |---|---|---|
-| Main P-code table | `0xCD740–0xCDE72` | 64 unique P-codes, 2-byte big-endian, sparse (66 nonzero slots), **no status bytes** |
-| Dense code slots | `0xCDE72–0xCE742` | 1128 slots = 934 chassis DTCs (C-codes) + 194 non-DTC slots |
-| Dense status table | `0xCE742–0xCE85B` | 282 status bytes; **each covers 4 consecutive code slots** (a "group") |
+| Main P-code table | `[0xCD740, 0xCDE72)` | 64 unique P-codes, 2-byte big-endian, sparse (66 nonzero slots), **no status bytes** |
+| Dense code slots | `[0xCDE72, 0xCE742)` | 1128 slots = 934 chassis DTCs (C-codes) + 194 non-DTC slots |
+| Dense status table | `[0xCE742, 0xCE85C)` | 282 status bytes; **each covers 4 consecutive code slots** (a "group") |
 
 Geometry:
 - codes are 2-byte big-endian: `code = (b[o] << 8) | b[o+1]`

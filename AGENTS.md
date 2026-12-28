@@ -23,9 +23,9 @@ picture; this file is the working contract.
 ## Geometry quick reference (do not re-derive)
 
 - Flash: 2,097,152 bytes, EDC16C35. Codes: 2-byte big-endian.
-- Main P-codes `0xCD740–0xCDE72`: 64 unique codes, no status bytes.
-- Dense codes `0xCDE72–0xCE742` (1128 slots = 934 DTCs + 194 non-DTC).
-- Dense status `0xCE742–0xCE85B`: 282 bytes, 4 codes per byte (group).
+- Main P-codes `[0xCD740, 0xCDE72)`: 64 unique codes, no status bytes.
+- Dense codes `[0xCDE72, 0xCE742)` (1128 slots = 934 DTCs + 194 non-DTC).
+- Dense status `[0xCE742, 0xCE85C)`: 282 bytes, 4 codes per byte (group).
 - `status_off = 0xCE742 + ((code_off − 0xCDE72) // 2) // 4`
 
 ## Mechanism decisions (user-confirmed — do not relitigate)
