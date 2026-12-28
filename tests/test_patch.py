@@ -188,3 +188,103 @@ def test_apply_patch_dry_run_writes_nothing(tmp_path: Path):
     assert r.returncode == 0, r.stderr
     assert not out.exists()
     assert "0CE742" in r.stdout
+
+
+# --- Task 3: parse rejections & guard hardening -----------------------------
+
+VALID_PATCH = "# DTC-delete patch v1\n0CE742 06 00\n0CD740 04 00\n0CD741 02 00\n"
+
+
+def write_patch(tmp_path: Path, text: str) -> Path:
+    p = tmp_path / "hand.patch"
+    p.write_text(text)
+    return p
+
+
+@pytest.mark.parametrize("body, needle", [
+    ("0CE742 06 00\n", "v1"),                    # missing version header
+    ("# DTC-delete patch v1\n0CE742 06\n", "malformed"),   # short line
+    ("# DTC-delete patch v1\n0CE742 0G 00\n", "malformed"),  # bad hex
+    ("# DTC-delete patch v1\n0CE742 06 06\n", "old == new"),
+    ("# DTC-delete patch v1\n0CE742 06 00\n0CE742 05 00\n", "duplicate"),
+    ("# DTC-delete patch v2\n0CE742 06 00\n", "version"),
+])
+def test_apply_patch_rejects_bad_format(tmp_path: Path, body: str, needle: str):
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = write_patch(tmp_path, body)
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(bin_path), str(out))
+    assert r.returncode == 2
+    assert needle in r.stderr.lower()
+    assert not out.exists()
+
+
+def test_apply_patch_rejects_offset_beyond_bin(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = write_patch(tmp_path, "# DTC-delete patch v1\nFFF000 00 FF\n")
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(bin_path), str(out))
+    assert r.returncode == 2
+    assert "beyond end of bin" in r.stderr
+    assert not out.exists()
+
+
+def test_apply_patch_ignores_comment_tokens(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = write_patch(tmp_path,
+                        "# DTC-delete patch v1\n0CE742 06 00  # zz zz zz\n")
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(bin_path), str(out))
+    assert r.returncode == 0, r.stderr
+    data = bytearray(out.read_bytes())
+    assert data[STAT_LO] == 0x00
+
+
+def test_apply_patch_refuses_baseline_and_existing_outputs(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = write_patch(tmp_path, VALID_PATCH)
+    stock = ROOT / "stock.bin"
+    before = stock.read_bytes()
+    r = run("--apply-patch", str(patch), str(bin_path), str(stock))
+    assert r.returncode == 2
+    assert "baseline" in r.stderr.lower()
+    assert stock.read_bytes() == before
+    # Existing output without --force refused; with --force it proceeds.
+    out = tmp_path / "out.bin"
+    out.write_bytes(b"x")
+    r = run("--apply-patch", str(patch), str(bin_path), str(out))
+    assert r.returncode == 2
+    assert out.read_bytes() == b"x"
+    r = run("--apply-patch", str(patch), str(bin_path), str(out), "--force")
+    assert r.returncode == 0, r.stderr
+    assert bytearray(out.read_bytes())[STAT_LO] == 0x00
+
+
+def test_apply_patch_geometry_gate(tmp_path: Path):
+    empty = tmp_path / "empty.bin"
+    empty.write_bytes(bytes(850_000))
+    patch = write_patch(tmp_path, VALID_PATCH)
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(empty), str(out))
+    assert r.returncode == 2
+    assert "not a valid edc16" in (r.stderr + r.stdout).lower()
+
+
+def test_apply_patch_rejects_list_or_codes(tmp_path: Path):
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = write_patch(tmp_path, VALID_PATCH)
+    out = tmp_path / "out.bin"
+    lst = tmp_path / "codes.txt"
+    lst.write_text("4159\n")
+    r = run("--apply-patch", str(patch), str(bin_path), str(out),
+            "--list", str(lst))
+    assert r.returncode == 2
+    assert "cannot be combined" in r.stderr.lower()
+    r = run("--apply-patch", str(patch), str(bin_path), str(out), "4159")
+    assert r.returncode == 2
+    assert "cannot be combined" in r.stderr.lower()
+    r = run("--apply-patch", str(patch), str(bin_path), str(out),
+            "--emit-patch", str(tmp_path / "q.patch"))
+    assert r.returncode == 2
+    assert "cannot be combined" in r.stderr.lower()
+    assert not out.exists()
