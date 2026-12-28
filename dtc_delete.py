@@ -164,6 +164,9 @@ def parse_patch(text):
                                      f"version (expected v1)")
             continue
         body = line.split('#')[0].strip()
+        if not version_seen:
+            raise PatchError(f"line {lineno}: change line before the "
+                             f"'# DTC-delete patch v1' header")
         m = re.fullmatch(r'([0-9A-Fa-f]{6})\s+([0-9A-Fa-f]{2})\s+'
                          r'([0-9A-Fa-f]{2})', body)
         if not m:
@@ -408,6 +411,10 @@ def main():
                 f.write(format_patch(original, data, in_path))
         except OSError as e:
             print(f"Cannot write patch {emit_patch}: {e}", file=sys.stderr)
+            try:
+                os.unlink(out_path)   # no orphan output on patch failure
+            except OSError:
+                pass
             sys.exit(2)
     print(f"\nWrote {out_path}  ({ok} deleted, {skipped} skipped, "
           f"{dups} duplicate(s))")

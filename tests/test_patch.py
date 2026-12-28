@@ -111,6 +111,8 @@ def test_emit_patch_unwritable_path_exits_2(tmp_path: Path):
                  "--emit-patch", str(tmp_path / "no-dir" / "p.patch"))
     assert result.returncode == 2
     assert "Cannot write patch" in result.stderr
+    # No orphan output: the failed patch write rolls the output back.
+    assert not out.exists()
 
 
 def test_emit_patch_needs_argument(tmp_path: Path):
@@ -208,6 +210,7 @@ def write_patch(tmp_path: Path, text: str) -> Path:
     ("# DTC-delete patch v1\n0CE742 06 06\n", "old == new"),
     ("# DTC-delete patch v1\n0CE742 06 00\n0CE742 05 00\n", "duplicate"),
     ("# DTC-delete patch v2\n0CE742 06 00\n", "version"),
+    ("0CE742 06 00\n# DTC-delete patch v1\n", "header"),   # header not first
 ])
 def test_apply_patch_rejects_bad_format(tmp_path: Path, body: str, needle: str):
     bin_path = make_bin(tmp_path / "in.bin")
@@ -268,6 +271,32 @@ def test_apply_patch_geometry_gate(tmp_path: Path):
     r = run("--apply-patch", str(patch), str(empty), str(out))
     assert r.returncode == 2
     assert "not a valid edc16" in (r.stderr + r.stdout).lower()
+
+
+def test_apply_patch_empty_patch_copies_input(tmp_path: Path):
+    """Header-only patch: zero changes, output is a copy of the input."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    patch = write_patch(tmp_path, "# DTC-delete patch v1\n")
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(bin_path), str(out))
+    assert r.returncode == 0, r.stderr
+    assert "0 applied, 0 already-applied" in r.stdout
+    assert out.read_bytes() == bin_path.read_bytes()
+
+
+def test_apply_patch_dry_run_mismatch_aborts(tmp_path: Path):
+    """Dry run still surfaces mismatches (exit 2) and writes nothing."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    data = bytearray(bin_path.read_bytes())
+    data[STAT_LO] = 0x07
+    fresh = tmp_path / "fresh.bin"
+    fresh.write_bytes(bytes(data))
+    patch = write_patch(tmp_path, VALID_PATCH)
+    out = tmp_path / "out.bin"
+    r = run("--apply-patch", str(patch), str(fresh), str(out), "--dry-run")
+    assert r.returncode == 2
+    assert "0CE742" in r.stderr
+    assert not out.exists()
 
 
 def test_apply_patch_rejects_list_or_codes(tmp_path: Path):
