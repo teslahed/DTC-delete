@@ -49,6 +49,11 @@ python3 dtc_delete.py input.bin output.bin 4159 0402
 
 # whole list (editable_dtc_list.txt: 998 codes; dense list: 934)
 python3 dtc_delete.py input.bin output.bin --list editable_dtc_list.txt --dry-run
+
+# patch mode: record every byte change as a reusable patch, then re-apply
+# it to a fresh read with strict per-byte verification (aborts on mismatch)
+python3 dtc_delete.py input.bin output.bin 4159 0402 --emit-patch edits.patch
+python3 dtc_delete.py --apply-patch edits.patch fresh_read.bin output.bin --dry-run
 ```
 
 Codes not present in either region are reported `SKIP` and never written.
@@ -57,6 +62,13 @@ code (names/type may precede it; `#` starts a comment). Files too small for
 the DTC regions or with no codes in them are refused (exit 2). The output
 must be a NEW file — an existing output is refused unless `--force` is
 passed. Deleting an already-hidden dense code reports `NOOP`, not a delete.
+
+Patches are data-level recipes only (`offset old new` lines plus a source
+md5 header): `--emit-patch` writes them next to a deletion run (`--dry-run`
+previews without writing), and `--apply-patch` verifies every `old` byte
+against the fresh bin before writing — any mismatch aborts with exit 2 and
+writes nothing; bytes already at `new` report `ALREADY-APPLIED`. Checksums
+are still NOT recomputed by either mode (fix externally, e.g. SVedit).
 
 Helper: `find_dtcs.py input.bin CODE...` finds *every* occurrence of a 2-byte
 code anywhere in the file with hex context (useful for confirming table entries
