@@ -19,6 +19,9 @@ picture; this file is the working contract.
   compare, and save guard are pure functions in `dtc_gui.py`'s CORE section.
   The module imports tkinter at top level, but importing needs no display and
   opens no window; GUI wiring must not leak into them.
+- **The GUI is surgical only** — there is no batch/list deletion path; every
+  delete is one selected row (Disable/Enable), group disable on selected rows,
+  or undo-all. Do not re-add a "delete from list" feature.
 
 ## Geometry quick reference (do not re-derive)
 
@@ -46,18 +49,23 @@ picture; this file is the working contract.
   sections for manufacturer codes, pre-header generic section for SAE codes;
   other-brand sections never used). Unnamed = blank (1490 is the one blank
   main code — no source covers it).
-- **Parser contract:** `dtc_delete.py --list` scans each line from the END and
-  takes the first 4-hex-digit token. Names/type must stay BEFORE the code
-  token; rebuilding list lines must preserve that order.
-- Report dense counts use the 934-code set from `dense_cluster_dtc_list.txt`
-  as basis (not all 1128 slots).
+- **Parser contract:** `dense_cluster_dtc_list.txt` lines are scanned from the END and the first 4-hex-digit token is the code; names/type must stay BEFORE the code token — rebuilding list lines must preserve that order.
+- Report dense counts use the 934-code set from `dense_cluster_dtc_list.txt` as basis (not all 1128 slots).
+
+## Patch mode contract (`--emit-patch` / `--apply-patch`)
+
+- Header `# DTC-delete patch v1` must be the first non-blank line; source md5 line second.
+- Change lines: `{off:06X} {old:02X} {new:02X}  # comment`.
+- Strict apply: current byte must equal `old` (apply), equal `new` (ALREADY-APPLIED, no write), anything else → abort exit 2 listing all mismatches, write nothing.
+- Emit mode: patch failure rolls back the output file; nothing partial is left behind.
+- `--apply-patch` cannot be combined with code arguments; `--emit-patch` cannot be combined with them either.
 
 ## Verification numbers (sanity anchors)
 
 - stock: 0 deletions. remap: 13 status clears (52 codes hidden).
 - sved: 10 main zeros + 95 dense status clears + 40 zeroed code slots.
-- Full 998-list dry run: 982 would-delete, 16 skipped (NOOP — stock has 4
-  status bytes already 0x00, hiding 16 codes).
+- Full stock scan: 0 deletions (baseline). Stock has 4 status bytes already
+  0x00, hiding 16 dense codes at factory (would-report NOOP, not delete).
 - stock md5: `fee058eda980db535138662c1b489cc7`.
 
 ## Style
