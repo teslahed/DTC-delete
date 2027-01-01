@@ -598,7 +598,7 @@ class App:
         tree = ttk.Treeview(frame, columns=columns, show="headings",
                             selectmode="extended")
         for c, w in zip(columns, widths):
-            tree.heading(c, text=c)
+            tree.heading(c, text=c, command=lambda col=c: self._sort_column(tree, col))
             tree.column(c, width=w, stretch=(c == "name"))
         vsb = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
         tree.configure(yscrollcommand=vsb.set)
@@ -609,6 +609,42 @@ class App:
             tree.bind("<FocusIn>", self._on_focus)
         frame.pack(side="left", fill="both", expand=True, padx=4)
         return tree
+
+    def _sort_column(self, tree, col, descending=None):
+        """Sort tree by column `col`. Toggles direction if called repeatedly."""
+        # Get current sort state for this column
+        current_desc = tree._sort_state.get(col, False) if hasattr(tree, '_sort_state') else False
+        if descending is None:
+            descending = not current_desc
+        if not hasattr(tree, '_sort_state'):
+            tree._sort_state = {}
+        tree._sort_state[col] = descending
+
+        # Extract data for sorting
+        items = [(tree.set(iid, col), iid) for iid in tree.get_children()]
+        
+        # Special handling for numeric columns
+        if col in ("code", "offset", "status", "group"):
+            def key_func(x):
+                try:
+                    return int(x[0], 16) if col == "code" else int(x[0])
+                except ValueError:
+                    return 0
+            items.sort(key=key_func, reverse=descending)
+        elif col == "name":
+            # Empty names at bottom regardless of sort direction
+            items.sort(key=lambda x: (x[0] == "", x[0].lower()))
+            if descending:
+                # Reverse only the non-empty items, keep empty at bottom
+                non_empty = [item for item in items if item[0]]
+                empty = [item for item in items if not item[0]]
+                items = non_empty[::-1] + empty
+        else:
+            items.sort(key=lambda x: x[0].lower(), reverse=descending)
+        
+        # Reorder items
+        for index, (_, iid) in enumerate(items):
+            tree.move(iid, "", index)
 
     # -- events ---------------------------------------------------------
 

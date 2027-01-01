@@ -494,6 +494,43 @@ def test_multi_select_disable_main(app):
     assert "3" in a.status_var.get()
 
 
+def test_column_sort_click_toggles_order(app):
+    """Clicking a column header sorts by that column; second click reverses."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # Get initial order of codes
+    codes_before = [a.main_tree.item(iid, "values")[1] for iid in a.main_tree.get_children()]
+    # Sort by "code" column ascending
+    a._sort_column(a.main_tree, "code", descending=False)
+    codes_after = [a.main_tree.item(iid, "values")[1] for iid in a.main_tree.get_children()]
+    assert codes_after == sorted(codes_before, key=lambda x: int(x, 16))
+    # Sort descending
+    a._sort_column(a.main_tree, "code", descending=True)
+    codes_after2 = [a.main_tree.item(iid, "values")[1] for iid in a.main_tree.get_children()]
+    assert codes_after2 == sorted(codes_before, key=lambda x: int(x, 16), reverse=True)
+
+
+def test_column_sort_name_empty_at_bottom(app):
+    """Name column sort puts empty names at bottom (stable) regardless of direction."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # Sort by "name" column ascending
+    a._sort_column(a.main_tree, "name", descending=False)
+    names = [a.main_tree.item(iid, "values")[3] for iid in a.main_tree.get_children()]
+    # Empty names should be at the end
+    non_empty = [n for n in names if n]
+    empty = [n for n in names if not n]
+    assert names == non_empty + empty
+    # Descending: empty names STILL at bottom (they're considered "lowest" - user preference)
+    a._sort_column(a.main_tree, "name", descending=True)
+    names2 = [a.main_tree.item(iid, "values")[3] for iid in a.main_tree.get_children()]
+    non_empty2 = [n for n in names2 if n]
+    empty2 = [n for n in names2 if not n]
+    assert names2 == non_empty2 + empty2  # non_empty2 is already in descending order
+    assert non_empty2 == non_empty[::-1]  # but it's the reverse of ascending
+    assert empty2 == empty  # empty count unchanged
+
+
 def test_group_disable_context_op(app):
     """Audit C2 gap: explicit 'Disable group (all 4)' op — dense rows only,
     clears the shared status byte, second call reports 'already hidden'."""
