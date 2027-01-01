@@ -373,3 +373,12 @@ def test_apply_patch_reports_mismatch_count(tmp_path):
     assert r2.returncode == 2
     assert "mismatch" in r2.stderr.lower()
     assert not out2.exists()  # nothing written on mismatch
+
+
+def test_emit_patch_dry_run_shows_change_count(tmp_path):
+    """--emit-patch --dry-run shows change count in patch header."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    result = run(str(bin_path), str(tmp_path / "out.bin"), "4159", 
+                 "--emit-patch", str(tmp_path / "p.patch"), "--dry-run")
+    assert result.returncode == 0
+    assert "1 changes" in result.stdout or "1 changes" in result.stderr
