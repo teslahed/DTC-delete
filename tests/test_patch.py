@@ -311,3 +311,22 @@ def test_apply_patch_rejects_codes_and_emit(tmp_path: Path):
     assert r.returncode == 2
     assert "cannot be combined" in r.stderr.lower()
     assert not out.exists()
+
+
+def test_emit_patch_json_outputs_valid_json(tmp_path):
+    """--json flag emits valid JSON patch to stdout (with --dry-run)."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    result = run(str(bin_path), str(tmp_path / "out.bin"), "4159", 
+                 "--emit-patch", str(tmp_path / "p.patch"), "--json", "--dry-run")
+    assert result.returncode == 0
+    import json
+    data = json.loads(result.stdout)
+    assert data["version"] == 1
+    assert "source_md5" in data
+    assert isinstance(data["changes"], list)
+    assert len(data["changes"]) == 1  # one change for 4159
+    change = data["changes"][0]
+    assert "offset" in change
+    assert "old" in change
+    assert "new" in change
+    assert "comment" in change

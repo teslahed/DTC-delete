@@ -140,6 +140,24 @@ def format_patch(original, data, in_path):
     return "\n".join(lines) + "\n"
 
 
+def format_patch_json(original, data, in_path):
+    """JSON patch for every byte change original->data."""
+    import json
+    changes = [(o, original[o], data[o]) for o in range(len(original))
+               if original[o] != data[o]]
+    patch = {
+        "version": 1,
+        "source": in_path,
+        "source_md5": hashlib.md5(original).hexdigest(),
+        "generated": datetime.date.today().isoformat(),
+        "changes": [
+            {"offset": o, "old": old, "new": new, "comment": change_comment(original, o)}
+            for o, old, new in changes
+        ],
+    }
+    return json.dumps(patch, indent=2)
+
+
 class PatchError(Exception):
     """Malformed patch file."""
 
@@ -193,6 +211,9 @@ def main():
 
     status_mode = "--status" in argv
     argv = [a for a in argv if a != "--status"]
+
+    json_output = "--json" in argv
+    argv = [a for a in argv if a != "--json"]
 
     emit_patch = None
     if "--emit-patch" in argv:
@@ -368,32 +389,40 @@ def main():
     seen = set()
     for code in codes:
         if code.upper() in seen:
-            print(f"  DUP   {code} already handled — no second action")
+            if not json_output:
+                print(f"  DUP   {code} already handled — no second action")
             dups += 1
             continue
         seen.add(code.upper())
         action, detail = delete(data, code, dry=dry)
         if action is None:
-            print(f"  SKIP  {detail}")
+            if not json_output:
+                print(f"  SKIP  {detail}")
             skipped += 1
         elif action == "noop":
-            print(f"  NOOP  {detail}")
+            if not json_output:
+                print(f"  NOOP  {detail}")
             skipped += 1
         else:
-            print(f"  {action.upper():5} {detail}")
+            if not json_output:
+                print(f"  {action.upper():5} {detail}")
             ok += 1
 
     if dry:
-        print(f"\nDry run: {ok} would delete, {skipped} skipped, "
-              f"{dups} duplicate(s). No file written.")
+        if not json_output:
+            print(f"\nDry run: {ok} would delete, {skipped} skipped, "
+                  f"{dups} duplicate(s). No file written.")
         if emit_patch:
             # Dry runs don't mutate `data`, so simulate the edits on a copy
             # to preview the patch. Dedupe is irrelevant for a byte diff.
             sim = bytearray(original)
             for code in codes:
                 delete(sim, code, dry=False)
-            print("\nPatch (dry-run, not written):")
-            print(format_patch(original, sim, in_path), end="")
+            if json_output:
+                print(format_patch_json(original, sim, in_path))
+            else:
+                print("\nPatch (dry-run, not written):")
+                print(format_patch(original, sim, in_path), end="")
         return
 
     if emit_patch and os.path.exists(emit_patch) and not force:
@@ -410,7 +439,10 @@ def main():
     if emit_patch:
         try:
             with open(emit_patch, "w", encoding="utf-8") as f:
-                f.write(format_patch(original, data, in_path))
+                if json_output:
+                    f.write(format_patch_json(original, data, in_path))
+                else:
+                    f.write(format_patch(original, data, in_path))
         except OSError as e:
             print(f"Cannot write patch {emit_patch}: {e}", file=sys.stderr)
             try:
