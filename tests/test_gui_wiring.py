@@ -447,6 +447,53 @@ def test_disabled_dense_row_recolors_pink(app):
     assert a.dense_tree.item(str(other), "tags")[0] in ("g0", "g1")
 
 
+def test_multi_select_disable_dense(app):
+    """Multi-select: disabling multiple dense rows at once changes all."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # pick 3 enabled dense rows
+    enabled = [i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off]]
+    for i in enabled[:3]:
+        a.dense_tree.selection_add(str(i))
+    a.active = "dense"
+    a.disable()
+    for i in enabled[:3]:
+        tag = a.dense_tree.item(str(i), "tags")[0]
+        assert tag in ("d0", "d1"), f"row {i} should be disabled (pink), got {tag}"
+    assert "3" in a.status_var.get()
+
+
+def test_multi_select_enable_dense(app):
+    """Multi-select: enabling multiple disabled dense rows restores all."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    enabled = [i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off]]
+    for i in enabled[:3]:
+        a.dense_tree.selection_add(str(i))
+    a.active = "dense"
+    a.disable()  # disable first
+    # now re-enable the same selection
+    a.enable()
+    for i in enabled[:3]:
+        tag = a.dense_tree.item(str(i), "tags")[0]
+        assert tag in ("g0", "g1"), f"row {i} should be enabled (green), got {tag}"
+    assert "3" in a.status_var.get()
+
+
+def test_multi_select_disable_main(app):
+    """Multi-select: disabling multiple main rows at once changes all."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.main_tree.selection_set("0")
+    a.main_tree.selection_add("1")
+    a.main_tree.selection_add("2")
+    a.active = "main"
+    a.disable()
+    for i in range(3):
+        assert a.main_tree.item(str(i), "tags") == ("dis",)
+    assert "3" in a.status_var.get()
+
+
 def test_group_disable_context_op(app):
     """Audit C2 gap: explicit 'Disable group (all 4)' op — dense rows only,
     clears the shared status byte, second call reports 'already hidden'."""
