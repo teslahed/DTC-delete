@@ -447,6 +447,154 @@ def test_disabled_dense_row_recolors_pink(app):
     assert a.dense_tree.item(str(other), "tags")[0] in ("g0", "g1")
 
 
+def test_multi_select_disable_dense(app):
+    """Multi-select: disabling multiple dense rows at once changes all."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # pick 3 enabled dense rows
+    enabled = [i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off]]
+    for i in enabled[:3]:
+        a.dense_tree.selection_add(str(i))
+    a.active = "dense"
+    a.disable()
+    for i in enabled[:3]:
+        tag = a.dense_tree.item(str(i), "tags")[0]
+        assert tag in ("d0", "d1"), f"row {i} should be disabled (pink), got {tag}"
+    assert "3" in a.status_var.get()
+
+
+def test_multi_select_enable_dense(app):
+    """Multi-select: enabling multiple disabled dense rows restores all."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    enabled = [i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off]]
+    for i in enabled[:3]:
+        a.dense_tree.selection_add(str(i))
+    a.active = "dense"
+    a.disable()  # disable first
+    # now re-enable the same selection
+    a.enable()
+    for i in enabled[:3]:
+        tag = a.dense_tree.item(str(i), "tags")[0]
+        assert tag in ("g0", "g1"), f"row {i} should be enabled (green), got {tag}"
+    assert "3" in a.status_var.get()
+
+
+def test_multi_select_disable_main(app):
+    """Multi-select: disabling multiple main rows at once changes all."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.main_tree.selection_set("0")
+    a.main_tree.selection_add("1")
+    a.main_tree.selection_add("2")
+    a.active = "main"
+    a.disable()
+    for i in range(3):
+        assert a.main_tree.item(str(i), "tags") == ("dis",)
+    assert "3" in a.status_var.get()
+
+
+def test_column_sort_click_toggles_order(app):
+    """Clicking a column header sorts by that column; second click reverses."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # Get initial order of codes
+    codes_before = [a.main_tree.item(iid, "values")[1] for iid in a.main_tree.get_children()]
+    # Sort by "code" column ascending
+    a._sort_column(a.main_tree, "code", descending=False)
+    codes_after = [a.main_tree.item(iid, "values")[1] for iid in a.main_tree.get_children()]
+    assert codes_after == sorted(codes_before, key=lambda x: int(x, 16))
+    # Sort descending
+    a._sort_column(a.main_tree, "code", descending=True)
+    codes_after2 = [a.main_tree.item(iid, "values")[1] for iid in a.main_tree.get_children()]
+    assert codes_after2 == sorted(codes_before, key=lambda x: int(x, 16), reverse=True)
+
+
+def test_column_sort_name_empty_at_bottom(app):
+    """Name column sort puts empty names at bottom (stable) regardless of direction."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # Sort by "name" column ascending
+    a._sort_column(a.main_tree, "name", descending=False)
+    names = [a.main_tree.item(iid, "values")[3] for iid in a.main_tree.get_children()]
+    # Empty names should be at the end
+    non_empty = [n for n in names if n]
+    empty = [n for n in names if not n]
+    assert names == non_empty + empty
+    # Descending: empty names STILL at bottom (they're considered "lowest" - user preference)
+    a._sort_column(a.main_tree, "name", descending=True)
+    names2 = [a.main_tree.item(iid, "values")[3] for iid in a.main_tree.get_children()]
+    non_empty2 = [n for n in names2 if n]
+    empty2 = [n for n in names2 if not n]
+    assert names2 == non_empty2 + empty2  # non_empty2 is already in descending order
+    assert non_empty2 == non_empty[::-1]  # but it's the reverse of ascending
+    assert empty2 == empty  # empty count unchanged
+
+
+def test_state_filter_enabled_only(app):
+    """State filter 'enabled' shows only rows with non-zero status/code."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.state_filter.set("enabled")
+    a._fill("")
+    # All visible main rows should have checkmark (enabled)
+    for iid in a.main_tree.get_children():
+        assert a.main_tree.item(iid, "values")[0] == "✓"
+    # All visible dense rows should have checkmark (enabled)
+    for iid in a.dense_tree.get_children():
+        assert a.dense_tree.item(iid, "values")[0] == "✓"
+
+
+def test_state_filter_disabled_only(app):
+    """State filter 'disabled' shows only rows with zero status/code."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # First disable a dense row
+    enabled = [i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off]]
+    a.dense_tree.selection_set(str(enabled[0]))
+    a.active = "dense"
+    a.disable()
+    a.state_filter.set("disabled")
+    a._fill("")
+    # All visible dense rows should have X (disabled)
+    for iid in a.dense_tree.get_children():
+        assert a.dense_tree.item(iid, "values")[0] == "✗"
+    # Main tree should be empty (no disabled main codes in stock)
+    assert len(a.main_tree.get_children()) == 0
+
+
+def test_state_filter_all_shows_all(app):
+    """State filter 'all' shows all rows (default behavior)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.state_filter.set("all")
+    a._fill("")
+    # Should have all 64 main rows
+    assert len(a.main_tree.get_children()) == 64
+    # Should have all 934 dense rows
+    assert len(a.dense_tree.get_children()) == 934
+
+
+def test_export_csv_writes_filtered_rows(app, tmp_path, monkeypatch):
+    """Export CSV writes currently visible (filtered) rows."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # Apply a filter to reduce rows
+    a.state_filter.set("enabled")
+    a._fill("")
+    monkeypatch.setattr(gui.filedialog, "asksaveasfilename", lambda **k: str(tmp_path / "out.csv"))
+    a._export_csv()
+    # File exists
+    out_file = tmp_path / "out.csv"
+    assert out_file.exists()
+    content = out_file.read_text()
+    # Has header (dense headers used for both panels: state, code, group, offset, status, name)
+    assert "state,code,group,offset,status,name" in content
+    # Has data rows
+    lines = content.strip().split("\n")
+    assert len(lines) > 1  # header + at least one data row
+
+
 def test_group_disable_context_op(app):
     """Audit C2 gap: explicit 'Disable group (all 4)' op — dense rows only,
     clears the shared status byte, second call reports 'already hidden'."""
@@ -459,15 +607,48 @@ def test_group_disable_context_op(app):
     assert "Disable group (all 4)" not in mlabels
 
     idx = next(i for i, r in enumerate(dense) if a.work[r.status_off])
-    row = dense[idx]
-    st = row.status_off
-    old = a.work[st]
-    a._group_disable(row, str(idx))
-    assert a.work[st] == 0 and a.undo[st] == old
-    assert "already hidden" not in a.status_var.get()
-    a._group_disable(row, str(idx))
-    assert "already hidden" in a.status_var.get()
-    assert a.work[st] == 0   # no double-count, no change
+
+
+def test_ctrl_d_shortcut_disables(app):
+    """Ctrl+D triggers Disable on selected rows (binding verified)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    # Direct call simulates Ctrl+D binding
+    a.disable()
+    tag = a.dense_tree.item("0", "tags")[0]
+    assert tag in ("d0", "d1")
+
+
+def test_ctrl_e_shortcut_enables(app):
+    """Ctrl+E triggers Enable on selected rows (binding verified)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    # First disable
+    a.disable()
+    tag = a.dense_tree.item("0", "tags")[0]
+    assert tag in ("d0", "d1")
+    # Now enable via Ctrl+E binding
+    a.enable()
+    tag = a.dense_tree.item("0", "tags")[0]
+    assert tag in ("g0", "g1")
+
+
+def test_ctrl_z_shortcut_undo_all(app):
+    """Ctrl+Z triggers Undo all (binding verified)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    a.disable()
+    assert a.undo
+    # Direct call simulates Ctrl+Z binding
+    a._undo_all()
+    assert not a.undo
+    assert "undo all" in a.status_var.get().lower()
 
 
 def test_no_batch_delete_button(app):

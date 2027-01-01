@@ -346,3 +346,10 @@ def test_tag_backgrounds_dark_recolors_every_tag():
     light, dark = gui.tag_backgrounds(False), gui.tag_backgrounds(True)
     assert set(dark) == set(light) == {"m0", "m1", "g0", "g1", "d0", "d1", "dis"}
     assert all(dark[t] != light[t] for t in light)
+
+
+def test_dense_list_has_934_entries():
+    """Dense list must have exactly 934 entries — guards against corruption."""
+    gui = load_gui()
+    codes = gui._dense_list_codes()
+    assert len(codes) == 934

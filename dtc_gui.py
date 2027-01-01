@@ -3,7 +3,7 @@
 DTC GUI — single-file tkinter tool for browsing, deleting and restoring DTCs
 in EDC16C35 flash dumps.
 
-Geometry and primitives are reused from dtc_delete.py by import (never
+Geometry and primitives are reused from core.py by import (never
 restated). Deletion semantics (user-confirmed, see AGENTS.md):
 
   dense delete = clear the status byte only (2-byte code intact; hides the
@@ -22,19 +22,18 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-# Make `import dtc_delete` work no matter the cwd (tests load this module
+# Make `import core` work no matter the cwd (tests load this module
 # via importlib from an arbitrary cwd; direct runs likewise).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dtc_delete import (CODE_HI, CODE_LO, CODE_RE, MAIN_HI, MAIN_LO, STAT_HI,
-                        STAT_LO, delete, group_codes, scan, status_for, u16)
+from core import (CODE_HI, CODE_LO, CODE_RE, MAIN_HI, MAIN_LO, STAT_HI,
+                  STAT_LO, delete, group_codes, scan, status_for, u16,
+                  CHECKSUM_WARNING, save_guard, looks_like_edc16)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Hard rule (AGENTS.md): this tool never recomputes checksums. The banner is
 # shown at all times; saving flags the output as checksum-stale.
-CHECKSUM_WARNING = ("Checksums NOT recomputed — recompute before flashing "
-                    "(decomp/CKSUM*)")
 NAMES_CSV = os.path.join(HERE, "dtc_names.csv")
 DENSE_LIST = os.path.join(HERE, "dense_cluster_dtc_list.txt")
 STOCK_BIN = os.path.join(HERE, "stock.bin")
@@ -126,6 +125,9 @@ def _dense_list_codes():
                     and re.fullmatch(r"[0-9A-F]{4}", t[-2])
                     and t[-3].startswith("0x")):
                 out.append((int(t[-3], 16), t[-2].upper()))
+    if len(out) != 934:
+        raise RuntimeError(f"dense_cluster_dtc_list.txt has {len(out)} entries, "
+                           f"expected 934 — file may be corrupted")
     return out
 
 
@@ -480,6 +482,8 @@ class App:
         self.cmp_rows = []     # displayed compare rows (reference basename first)
         self.rows = {"main": [], "dense": []}
         self.active = "main"    # table Disable/Enable act on (follows focus)
+        # State filter: "all" | "enabled" | "disabled"
+        self.state_filter = tk.StringVar(value="all")
         # Dark mode (OBD-reader precedent): base theme remembered so light mode
         # returns to it untouched; the setting persists in settings.json.
         self._base_theme = ttk.Style(self.root).theme_use()
@@ -503,9 +507,20 @@ class App:
         self.search.pack(side="left")
         self.search.bind("<KeyRelease>", self._on_search)
         self.search.bind("<Return>", self._search_jump)
-        # keyboard shortcuts: Ctrl+F focuses search (root-wide), Delete on a
-        # tree disables its selected rows (search entry is untouched).
+        # State filter radio buttons
+        filter_frame = ttk.Frame(top)
+        filter_frame.pack(side="left", padx=8)
+        ttk.Label(filter_frame, text="Filter:").pack(side="left")
+        for val, label in (("all", "All"), ("enabled", "Enabled"), ("disabled", "Disabled")):
+            ttk.Radiobutton(filter_frame, text=label, value=val,
+                            variable=self.state_filter,
+                            command=lambda: self._fill(self.search_var.get())).pack(side="left", padx=2)
+        # keyboard shortcuts: Ctrl+F focuses search, Ctrl+D Disable, Ctrl+E Enable,
+        # Ctrl+Z Undo all, Delete on a tree disables its selected rows.
         self.root.bind("<Control-f>", lambda e: self._focus_search())
+        self.root.bind("<Control-d>", lambda e: self.disable())
+        self.root.bind("<Control-e>", lambda e: self.enable())
+        self.root.bind("<Control-z>", lambda e: self._undo_all())
         ttk.Button(top, text="Status view", command=self._toggle_status_view).pack(side="left", padx=4)
         ttk.Button(top, text="Non-DTC view", command=self._toggle_nondtc_view).pack(side="left", padx=4)
         ttk.Checkbutton(top, text="Dark mode", variable=self._dark_var,
@@ -567,6 +582,7 @@ class App:
         ttk.Button(self.bottom, text="Undo all", command=self._undo_all).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Clear compares",
                    command=self._reset_compare).pack(side="left", padx=4)
+        ttk.Button(self.bottom, text="Export CSV…", command=self._export_csv).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Save as…", command=self.save).pack(side="right")
 
     def _on_dark_mode(self):
@@ -598,7 +614,7 @@ class App:
         tree = ttk.Treeview(frame, columns=columns, show="headings",
                             selectmode="extended")
         for c, w in zip(columns, widths):
-            tree.heading(c, text=c)
+            tree.heading(c, text=c, command=lambda col=c: self._sort_column(tree, col))
             tree.column(c, width=w, stretch=(c == "name"))
         vsb = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
         tree.configure(yscrollcommand=vsb.set)
@@ -609,6 +625,42 @@ class App:
             tree.bind("<FocusIn>", self._on_focus)
         frame.pack(side="left", fill="both", expand=True, padx=4)
         return tree
+
+    def _sort_column(self, tree, col, descending=None):
+        """Sort tree by column `col`. Toggles direction if called repeatedly."""
+        # Get current sort state for this column
+        current_desc = tree._sort_state.get(col, False) if hasattr(tree, '_sort_state') else False
+        if descending is None:
+            descending = not current_desc
+        if not hasattr(tree, '_sort_state'):
+            tree._sort_state = {}
+        tree._sort_state[col] = descending
+
+        # Extract data for sorting
+        items = [(tree.set(iid, col), iid) for iid in tree.get_children()]
+        
+        # Special handling for numeric columns
+        if col in ("code", "offset", "status", "group"):
+            def key_func(x):
+                try:
+                    return int(x[0], 16) if col == "code" else int(x[0])
+                except ValueError:
+                    return 0
+            items.sort(key=key_func, reverse=descending)
+        elif col == "name":
+            # Empty names at bottom regardless of sort direction
+            items.sort(key=lambda x: (x[0] == "", x[0].lower()))
+            if descending:
+                # Reverse only the non-empty items, keep empty at bottom
+                non_empty = [item for item in items if item[0]]
+                empty = [item for item in items if not item[0]]
+                items = non_empty[::-1] + empty
+        else:
+            items.sort(key=lambda x: x[0].lower(), reverse=descending)
+        
+        # Reorder items
+        for index, (_, iid) in enumerate(items):
+            tree.move(iid, "", index)
 
     # -- events ---------------------------------------------------------
 
@@ -726,24 +778,41 @@ class App:
         """(Re)build both panels; with a query, insert only matching rows —
         iid stays the original row index so selection/toggle mapping holds.
         A dense match also shows its whole group (siblings share the status
-        byte); dense rows carry an alternating band tag per group."""
+        byte); dense rows carry an alternating band tag per group.
+        State filter ("all"/"enabled"/"disabled") further restricts visible rows."""
         q = query.strip()
+        state_filter = self.state_filter.get()
         grp_hits = {r.status_off for r in self.rows["dense"]
                     if search_match(r.code, q, r.name)}
         for kind, tree in (("main", self.main_tree), ("dense", self.dense_tree)):
             tree.delete(*tree.get_children())
             for i, row in enumerate(self.rows[kind]):
+                # Apply text search filter
                 if kind == "main":
-                    if search_match(row.code, q, row.name):
-                        tree.insert("", "end", iid=str(i),
-                                    values=self._main_vals(row),
-                                    tags=main_row_tags(row, self.work))
+                    text_match = search_match(row.code, q, row.name)
                 else:
-                    if (search_match(row.code, q, row.name)
-                            or row.status_off in grp_hits):
-                        tree.insert("", "end", iid=str(i),
-                                    values=self._dense_vals(row),
-                                    tags=dense_row_tags(row, self.work))
+                    text_match = (search_match(row.code, q, row.name)
+                                  or row.status_off in grp_hits)
+                if not text_match:
+                    continue
+                # Apply state filter
+                if state_filter != "all":
+                    if kind == "main":
+                        enabled = any(self.work[o] or self.work[o + 1] for o in row.offs)
+                    else:
+                        enabled = bool(self.work[row.status_off])
+                    if state_filter == "enabled" and not enabled:
+                        continue
+                    if state_filter == "disabled" and enabled:
+                        continue
+                if kind == "main":
+                    tree.insert("", "end", iid=str(i),
+                                values=self._main_vals(row),
+                                tags=main_row_tags(row, self.work))
+                else:
+                    tree.insert("", "end", iid=str(i),
+                                values=self._dense_vals(row),
+                                tags=dense_row_tags(row, self.work))
 
     def _display_name(self, row):
         """Name plus any per-code session note from the sidecar."""
@@ -917,6 +986,48 @@ class App:
         self.undo = {}
         self._fill(self.search_var.get())  # keep the active filter (nit 15)
         self.status_var.set(f"undo all: {n} byte(s) restored")
+
+    def _export_csv(self):
+        """Export currently visible rows from both panels to a CSV file."""
+        if not self.work:
+            self.status_var.set("open a file first")
+            return
+        path = filedialog.asksaveasfilename(
+            title="Export visible rows to CSV",
+            defaultextension=".csv",
+            filetypes=[("CSV", "*.csv"), ("All files", "*")])
+        if not path:
+            return
+        rows = []
+        # Main panel: state, code, offset, name
+        for iid in self.main_tree.get_children():
+            vals = self.main_tree.item(iid, "values")
+            rows.append(vals)
+        # Dense panel: state, code, group, offset, status, name
+        for iid in self.dense_tree.get_children():
+            vals = self.dense_tree.item(iid, "values")
+            rows.append(vals)
+        if not rows:
+            self.status_var.set("no rows to export")
+            return
+        # Headers covering both panels (dense has more columns; main rows get empty padding)
+        main_headers = ("state", "code", "offset", "name")
+        dense_headers = ("state", "code", "group", "offset", "status", "name")
+        # Pad main rows to dense width for a single CSV
+        padded_rows = []
+        for iid in self.main_tree.get_children():
+            vals = list(self.main_tree.item(iid, "values"))
+            vals += ["", ""]  # pad group, status
+            padded_rows.append(vals)
+        for iid in self.dense_tree.get_children():
+            padded_rows.append(list(self.dense_tree.item(iid, "values")))
+        csv_text = format_table_csv(dense_headers, padded_rows)
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(csv_text)
+            self.status_var.set(f"exported {len(padded_rows)} rows to {os.path.basename(path)}")
+        except OSError as e:
+            messagebox.showerror("Export failed", f"Cannot write {path}: {e}")
 
     def _context_entries(self, kind, row, iid=None):
         """Right-click menu entries for a row."""
