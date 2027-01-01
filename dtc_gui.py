@@ -126,6 +126,9 @@ def _dense_list_codes():
                     and re.fullmatch(r"[0-9A-F]{4}", t[-2])
                     and t[-3].startswith("0x")):
                 out.append((int(t[-3], 16), t[-2].upper()))
+    if len(out) != 934:
+        raise RuntimeError(f"dense_cluster_dtc_list.txt has {len(out)} entries, "
+                           f"expected 934 — file may be corrupted")
     return out
 
 
