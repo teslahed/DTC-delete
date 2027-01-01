@@ -235,3 +235,17 @@ def test_status_flag_shows_code_state(tmp_path):
     assert "SKIP" in result.stdout or "not present" in result.stdout
     # no output file created
     assert not out.exists()
+
+
+def test_list_codes_flag_shows_all(tmp_path):
+    """--list-codes prints all codes in the file with their state."""
+    bin_path = make_bin(tmp_path / "in.bin")  # 4159 (dense), 0402 (main)
+    result = run(str(bin_path), "--list-codes")
+    assert result.returncode == 0
+    assert "DENSE" in result.stdout
+    assert "MAIN" in result.stdout
+    assert "4159" in result.stdout
+    assert "0402" in result.stdout
+    # Should not write any output file
+    out = tmp_path / "out.bin"
+    assert not out.exists()

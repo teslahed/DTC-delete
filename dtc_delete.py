@@ -45,6 +45,9 @@ def main():
     status_mode = "--status" in argv
     argv = [a for a in argv if a != "--status"]
 
+    list_codes_mode = "--list-codes" in argv
+    argv = [a for a in argv if a != "--list-codes"]
+
     json_output = "--json" in argv
     argv = [a for a in argv if a != "--json"]
 
@@ -65,6 +68,40 @@ def main():
             sys.exit(2)
         apply_patch = argv[i + 1]
         argv = argv[:i] + argv[i + 2:]
+
+    if list_codes_mode:
+        # --list-codes requires: input.bin
+        if len(argv) < 1:
+            print("Usage: dtc_delete.py input.bin --list-codes", file=sys.stderr)
+            sys.exit(1)
+        in_path = argv[0]
+        
+        with open(in_path, "rb") as f:
+            data = bytearray(f.read())
+        
+        if len(data) < STAT_HI:
+            print(f"{in_path} is smaller than the DTC regions "
+                  f"({len(data)} < {STAT_HI} bytes) — not a valid flash dump.",
+                  file=sys.stderr)
+            sys.exit(2)
+        if not (any(u16(data, o) for o in range(MAIN_LO, MAIN_HI, 2))
+                and any(u16(data, o) for o in range(CODE_LO, CODE_HI, 2))):
+            print(f"{in_path} has no codes in the DTC regions (main and dense) — "
+                  f"not a valid EDC16 dump.", file=sys.stderr)
+            sys.exit(2)
+
+        dense, main = scan(data)
+        for v, off in dense.items():
+            st = status_for(off)
+            cur = data[st]
+            state = "enabled" if cur else "disabled"
+            print(f"DENSE {v:04X} @{off:05X} status 0x{st:05X}={cur:02X} ({state})")
+        for v, offs in main.items():
+            off = offs[0]
+            enabled = any(data[o] or data[o+1] for o in offs)
+            state = "enabled" if enabled else "disabled"
+            print(f"MAIN  {v:04X} @{off:05X} ({state})")
+        return
 
     if status_mode:
         # --status requires: input.bin CODE [CODE...]
