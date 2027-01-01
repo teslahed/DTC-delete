@@ -330,3 +330,46 @@ def test_emit_patch_json_outputs_valid_json(tmp_path):
     assert "old" in change
     assert "new" in change
     assert "comment" in change
+
+
+def test_apply_patch_reports_already_applied_count(tmp_path):
+    """Applying a patch twice shows summary: 0 applied, 1 already-applied."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    out1 = tmp_path / "out1.bin"
+    patch = tmp_path / "p.patch"
+    # First apply: creates the patch
+    r1 = run(str(bin_path), str(out1), "4159", "--emit-patch", str(patch))
+    assert r1.returncode == 0
+    # Second apply: should report already-applied
+    out2 = tmp_path / "out2.bin"
+    r2 = run("--apply-patch", str(patch), str(out1), str(out2))
+    assert r2.returncode == 0
+    # Check output contains summary
+    assert "already-applied" in r2.stdout.lower()
+    assert "1" in r2.stdout  # count
+
+
+def test_apply_patch_reports_mismatch_count(tmp_path):
+    """Applying a patch with mismatched bytes aborts and reports mismatch count."""
+    bin_path = make_bin(tmp_path / "in.bin")
+    out1 = tmp_path / "out1.bin"
+    patch = tmp_path / "p.patch"
+    r1 = run(str(bin_path), str(out1), "4159", "--emit-patch", str(patch))
+    assert r1.returncode == 0
+    # Read the generated patch to find the actual offset, then corrupt it
+    patch_text = patch.read_text()
+    # Find the change line and modify the old byte
+    lines = patch_text.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("0C") and " 06 00" in line:
+            # Change old byte from 06 to 07
+            lines[i] = line.replace(" 06 00", " 07 00")
+            break
+    patch.write_text("\n".join(lines) + "\n")
+    # Apply to FRESH input (not out1 which already has the change)
+    fresh = make_bin(tmp_path / "fresh.bin")
+    out2 = tmp_path / "out2.bin"
+    r2 = run("--apply-patch", str(patch), str(fresh), str(out2))
+    assert r2.returncode == 2
+    assert "mismatch" in r2.stderr.lower()
+    assert not out2.exists()  # nothing written on mismatch
