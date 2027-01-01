@@ -575,6 +575,26 @@ def test_state_filter_all_shows_all(app):
     assert len(a.dense_tree.get_children()) == 934
 
 
+def test_export_csv_writes_filtered_rows(app, tmp_path, monkeypatch):
+    """Export CSV writes currently visible (filtered) rows."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # Apply a filter to reduce rows
+    a.state_filter.set("enabled")
+    a._fill("")
+    monkeypatch.setattr(gui.filedialog, "asksaveasfilename", lambda **k: str(tmp_path / "out.csv"))
+    a._export_csv()
+    # File exists
+    out_file = tmp_path / "out.csv"
+    assert out_file.exists()
+    content = out_file.read_text()
+    # Has header (dense headers used for both panels: state, code, group, offset, status, name)
+    assert "state,code,group,offset,status,name" in content
+    # Has data rows
+    lines = content.strip().split("\n")
+    assert len(lines) > 1  # header + at least one data row
+
+
 def test_group_disable_context_op(app):
     """Audit C2 gap: explicit 'Disable group (all 4)' op — dense rows only,
     clears the shared status byte, second call reports 'already hidden'."""

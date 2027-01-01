@@ -577,6 +577,7 @@ class App:
         ttk.Button(self.bottom, text="Undo all", command=self._undo_all).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Clear compares",
                    command=self._reset_compare).pack(side="left", padx=4)
+        ttk.Button(self.bottom, text="Export CSV…", command=self._export_csv).pack(side="left", padx=4)
         ttk.Button(self.bottom, text="Save as…", command=self.save).pack(side="right")
 
     def _on_dark_mode(self):
@@ -980,6 +981,48 @@ class App:
         self.undo = {}
         self._fill(self.search_var.get())  # keep the active filter (nit 15)
         self.status_var.set(f"undo all: {n} byte(s) restored")
+
+    def _export_csv(self):
+        """Export currently visible rows from both panels to a CSV file."""
+        if not self.work:
+            self.status_var.set("open a file first")
+            return
+        path = filedialog.asksaveasfilename(
+            title="Export visible rows to CSV",
+            defaultextension=".csv",
+            filetypes=[("CSV", "*.csv"), ("All files", "*")])
+        if not path:
+            return
+        rows = []
+        # Main panel: state, code, offset, name
+        for iid in self.main_tree.get_children():
+            vals = self.main_tree.item(iid, "values")
+            rows.append(vals)
+        # Dense panel: state, code, group, offset, status, name
+        for iid in self.dense_tree.get_children():
+            vals = self.dense_tree.item(iid, "values")
+            rows.append(vals)
+        if not rows:
+            self.status_var.set("no rows to export")
+            return
+        # Headers covering both panels (dense has more columns; main rows get empty padding)
+        main_headers = ("state", "code", "offset", "name")
+        dense_headers = ("state", "code", "group", "offset", "status", "name")
+        # Pad main rows to dense width for a single CSV
+        padded_rows = []
+        for iid in self.main_tree.get_children():
+            vals = list(self.main_tree.item(iid, "values"))
+            vals += ["", ""]  # pad group, status
+            padded_rows.append(vals)
+        for iid in self.dense_tree.get_children():
+            padded_rows.append(list(self.dense_tree.item(iid, "values")))
+        csv_text = format_table_csv(dense_headers, padded_rows)
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(csv_text)
+            self.status_var.set(f"exported {len(padded_rows)} rows to {os.path.basename(path)}")
+        except OSError as e:
+            messagebox.showerror("Export failed", f"Cannot write {path}: {e}")
 
     def _context_entries(self, kind, row, iid=None):
         """Right-click menu entries for a row."""
