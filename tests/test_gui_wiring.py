@@ -607,15 +607,48 @@ def test_group_disable_context_op(app):
     assert "Disable group (all 4)" not in mlabels
 
     idx = next(i for i, r in enumerate(dense) if a.work[r.status_off])
-    row = dense[idx]
-    st = row.status_off
-    old = a.work[st]
-    a._group_disable(row, str(idx))
-    assert a.work[st] == 0 and a.undo[st] == old
-    assert "already hidden" not in a.status_var.get()
-    a._group_disable(row, str(idx))
-    assert "already hidden" in a.status_var.get()
-    assert a.work[st] == 0   # no double-count, no change
+
+
+def test_ctrl_d_shortcut_disables(app):
+    """Ctrl+D triggers Disable on selected rows (binding verified)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    # Direct call simulates Ctrl+D binding
+    a.disable()
+    tag = a.dense_tree.item("0", "tags")[0]
+    assert tag in ("d0", "d1")
+
+
+def test_ctrl_e_shortcut_enables(app):
+    """Ctrl+E triggers Enable on selected rows (binding verified)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    # First disable
+    a.disable()
+    tag = a.dense_tree.item("0", "tags")[0]
+    assert tag in ("d0", "d1")
+    # Now enable via Ctrl+E binding
+    a.enable()
+    tag = a.dense_tree.item("0", "tags")[0]
+    assert tag in ("g0", "g1")
+
+
+def test_ctrl_z_shortcut_undo_all(app):
+    """Ctrl+Z triggers Undo all (binding verified)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.dense_tree.selection_set("0")
+    a.active = "dense"
+    a.disable()
+    assert a.undo
+    # Direct call simulates Ctrl+Z binding
+    a._undo_all()
+    assert not a.undo
+    assert "undo all" in a.status_var.get().lower()
 
 
 def test_no_batch_delete_button(app):

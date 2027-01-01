@@ -515,9 +515,12 @@ class App:
             ttk.Radiobutton(filter_frame, text=label, value=val,
                             variable=self.state_filter,
                             command=lambda: self._fill(self.search_var.get())).pack(side="left", padx=2)
-        # keyboard shortcuts: Ctrl+F focuses search (root-wide), Delete on a
-        # tree disables its selected rows (search entry is untouched).
+        # keyboard shortcuts: Ctrl+F focuses search, Ctrl+D Disable, Ctrl+E Enable,
+        # Ctrl+Z Undo all, Delete on a tree disables its selected rows.
         self.root.bind("<Control-f>", lambda e: self._focus_search())
+        self.root.bind("<Control-d>", lambda e: self.disable())
+        self.root.bind("<Control-e>", lambda e: self.enable())
+        self.root.bind("<Control-z>", lambda e: self._undo_all())
         ttk.Button(top, text="Status view", command=self._toggle_status_view).pack(side="left", padx=4)
         ttk.Button(top, text="Non-DTC view", command=self._toggle_nondtc_view).pack(side="left", padx=4)
         ttk.Checkbutton(top, text="Dark mode", variable=self._dark_var,
