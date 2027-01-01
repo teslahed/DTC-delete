@@ -191,6 +191,9 @@ def main():
     force = "--force" in argv
     argv = [a for a in argv if a != "--force"]
 
+    status_mode = "--status" in argv
+    argv = [a for a in argv if a != "--status"]
+
     emit_patch = None
     if "--emit-patch" in argv:
         i = argv.index("--emit-patch")
@@ -208,6 +211,44 @@ def main():
             sys.exit(2)
         apply_patch = argv[i + 1]
         argv = argv[:i] + argv[i + 2:]
+
+    if status_mode:
+        # --status requires: input.bin CODE [CODE...]
+        if len(argv) < 2:
+            print("Usage: dtc_delete.py input.bin --status CODE [CODE...]", file=sys.stderr)
+            sys.exit(1)
+        in_path = argv[0]
+        codes = argv[1:]
+        for code in codes:
+            if not CODE_RE.fullmatch(code):
+                print(f"Invalid code {code!r}: expected a 4-hex-digit code "
+                      f"(e.g. 4159).", file=sys.stderr)
+                sys.exit(2)
+        
+        with open(in_path, "rb") as f:
+            data = bytearray(f.read())
+        
+        if len(data) < STAT_HI:
+            print(f"{in_path} is smaller than the DTC regions "
+                  f"({len(data)} < {STAT_HI} bytes) — not a valid flash dump.",
+                  file=sys.stderr)
+            sys.exit(2)
+        if not (any(u16(data, o) for o in range(MAIN_LO, MAIN_HI, 2))
+                and any(u16(data, o) for o in range(CODE_LO, CODE_HI, 2))):
+            print(f"{in_path} has no codes in the DTC regions (main and dense) — "
+                  f"not a valid EDC16 dump.", file=sys.stderr)
+            sys.exit(2)
+
+        for code in codes:
+            action, detail = delete(data, code, dry=True)
+            if action is None:
+                print(f"  SKIP  {detail}")
+            elif action == "noop":
+                print(f"  NOOP  {detail}")
+            else:
+                state = "enabled" if action in ("dense", "main") else "unknown"
+                print(f"  {action.upper():5} {detail} ({state})")
+        return
 
     if len(argv) < 2:
         print(__doc__)

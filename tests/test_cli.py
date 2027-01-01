@@ -217,3 +217,21 @@ def test_refuses_main_zeroed_dense_only_input(tmp_path: Path):
     result = run(str(inp), str(tmp_path / "out.bin"), "4159")
     assert result.returncode == 2
     assert "no codes in the DTC regions" in result.stderr
+
+
+def test_status_flag_shows_code_state(tmp_path):
+    """--status reports current state without modifying."""
+    bin_path = make_bin(tmp_path / "in.bin")  # 4159 enabled, 0402 enabled
+    out = tmp_path / "out.bin"
+    # dense enabled
+    result = run(str(bin_path), "--status", "4159")
+    assert result.returncode == 0
+    assert "DENSE" in result.stdout and "enabled" in result.stdout
+    # main enabled
+    result = run(str(bin_path), "--status", "0402")
+    assert "MAIN" in result.stdout and "enabled" in result.stdout
+    # not present
+    result = run(str(bin_path), "--status", "1234")
+    assert "SKIP" in result.stdout or "not present" in result.stdout
+    # no output file created
+    assert not out.exists()
