@@ -10,3 +10,5 @@ bin/*.bin
 settings.json
 # graphify knowledge graph build cache - local artifact, not repo content
 graphify-out/
+scripts/
+decomp/
