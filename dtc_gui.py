@@ -3,7 +3,7 @@
 DTC GUI — single-file tkinter tool for browsing, deleting and restoring DTCs
 in EDC16C35 flash dumps.
 
-Geometry and primitives are reused from dtc_delete.py by import (never
+Geometry and primitives are reused from core.py by import (never
 restated). Deletion semantics (user-confirmed, see AGENTS.md):
 
   dense delete = clear the status byte only (2-byte code intact; hides the
@@ -22,19 +22,18 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-# Make `import dtc_delete` work no matter the cwd (tests load this module
+# Make `import core` work no matter the cwd (tests load this module
 # via importlib from an arbitrary cwd; direct runs likewise).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dtc_delete import (CODE_HI, CODE_LO, CODE_RE, MAIN_HI, MAIN_LO, STAT_HI,
-                        STAT_LO, delete, group_codes, scan, status_for, u16)
+from core import (CODE_HI, CODE_LO, CODE_RE, MAIN_HI, MAIN_LO, STAT_HI,
+                  STAT_LO, delete, group_codes, scan, status_for, u16,
+                  CHECKSUM_WARNING, save_guard, looks_like_edc16)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Hard rule (AGENTS.md): this tool never recomputes checksums. The banner is
 # shown at all times; saving flags the output as checksum-stale.
-CHECKSUM_WARNING = ("Checksums NOT recomputed — recompute before flashing "
-                    "(decomp/CKSUM*)")
 NAMES_CSV = os.path.join(HERE, "dtc_names.csv")
 DENSE_LIST = os.path.join(HERE, "dense_cluster_dtc_list.txt")
 STOCK_BIN = os.path.join(HERE, "stock.bin")
