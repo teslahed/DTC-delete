@@ -480,6 +480,8 @@ class App:
         self.cmp_rows = []     # displayed compare rows (reference basename first)
         self.rows = {"main": [], "dense": []}
         self.active = "main"    # table Disable/Enable act on (follows focus)
+        # State filter: "all" | "enabled" | "disabled"
+        self.state_filter = tk.StringVar(value="all")
         # Dark mode (OBD-reader precedent): base theme remembered so light mode
         # returns to it untouched; the setting persists in settings.json.
         self._base_theme = ttk.Style(self.root).theme_use()
@@ -503,6 +505,14 @@ class App:
         self.search.pack(side="left")
         self.search.bind("<KeyRelease>", self._on_search)
         self.search.bind("<Return>", self._search_jump)
+        # State filter radio buttons
+        filter_frame = ttk.Frame(top)
+        filter_frame.pack(side="left", padx=8)
+        ttk.Label(filter_frame, text="Filter:").pack(side="left")
+        for val, label in (("all", "All"), ("enabled", "Enabled"), ("disabled", "Disabled")):
+            ttk.Radiobutton(filter_frame, text=label, value=val,
+                            variable=self.state_filter,
+                            command=lambda: self._fill(self.search_var.get())).pack(side="left", padx=2)
         # keyboard shortcuts: Ctrl+F focuses search (root-wide), Delete on a
         # tree disables its selected rows (search entry is untouched).
         self.root.bind("<Control-f>", lambda e: self._focus_search())
@@ -762,24 +772,41 @@ class App:
         """(Re)build both panels; with a query, insert only matching rows —
         iid stays the original row index so selection/toggle mapping holds.
         A dense match also shows its whole group (siblings share the status
-        byte); dense rows carry an alternating band tag per group."""
+        byte); dense rows carry an alternating band tag per group.
+        State filter ("all"/"enabled"/"disabled") further restricts visible rows."""
         q = query.strip()
+        state_filter = self.state_filter.get()
         grp_hits = {r.status_off for r in self.rows["dense"]
                     if search_match(r.code, q, r.name)}
         for kind, tree in (("main", self.main_tree), ("dense", self.dense_tree)):
             tree.delete(*tree.get_children())
             for i, row in enumerate(self.rows[kind]):
+                # Apply text search filter
                 if kind == "main":
-                    if search_match(row.code, q, row.name):
-                        tree.insert("", "end", iid=str(i),
-                                    values=self._main_vals(row),
-                                    tags=main_row_tags(row, self.work))
+                    text_match = search_match(row.code, q, row.name)
                 else:
-                    if (search_match(row.code, q, row.name)
-                            or row.status_off in grp_hits):
-                        tree.insert("", "end", iid=str(i),
-                                    values=self._dense_vals(row),
-                                    tags=dense_row_tags(row, self.work))
+                    text_match = (search_match(row.code, q, row.name)
+                                  or row.status_off in grp_hits)
+                if not text_match:
+                    continue
+                # Apply state filter
+                if state_filter != "all":
+                    if kind == "main":
+                        enabled = any(self.work[o] or self.work[o + 1] for o in row.offs)
+                    else:
+                        enabled = bool(self.work[row.status_off])
+                    if state_filter == "enabled" and not enabled:
+                        continue
+                    if state_filter == "disabled" and enabled:
+                        continue
+                if kind == "main":
+                    tree.insert("", "end", iid=str(i),
+                                values=self._main_vals(row),
+                                tags=main_row_tags(row, self.work))
+                else:
+                    tree.insert("", "end", iid=str(i),
+                                values=self._dense_vals(row),
+                                tags=dense_row_tags(row, self.work))
 
     def _display_name(self, row):
         """Name plus any per-code session note from the sidecar."""

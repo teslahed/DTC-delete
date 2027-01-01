@@ -531,6 +531,50 @@ def test_column_sort_name_empty_at_bottom(app):
     assert empty2 == empty  # empty count unchanged
 
 
+def test_state_filter_enabled_only(app):
+    """State filter 'enabled' shows only rows with non-zero status/code."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.state_filter.set("enabled")
+    a._fill("")
+    # All visible main rows should have checkmark (enabled)
+    for iid in a.main_tree.get_children():
+        assert a.main_tree.item(iid, "values")[0] == "✓"
+    # All visible dense rows should have checkmark (enabled)
+    for iid in a.dense_tree.get_children():
+        assert a.dense_tree.item(iid, "values")[0] == "✓"
+
+
+def test_state_filter_disabled_only(app):
+    """State filter 'disabled' shows only rows with zero status/code."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    # First disable a dense row
+    enabled = [i for i, r in enumerate(a.rows["dense"]) if a.stock[r.status_off]]
+    a.dense_tree.selection_set(str(enabled[0]))
+    a.active = "dense"
+    a.disable()
+    a.state_filter.set("disabled")
+    a._fill("")
+    # All visible dense rows should have X (disabled)
+    for iid in a.dense_tree.get_children():
+        assert a.dense_tree.item(iid, "values")[0] == "✗"
+    # Main tree should be empty (no disabled main codes in stock)
+    assert len(a.main_tree.get_children()) == 0
+
+
+def test_state_filter_all_shows_all(app):
+    """State filter 'all' shows all rows (default behavior)."""
+    a, gui, root = app
+    a._load(str(STOCK))
+    a.state_filter.set("all")
+    a._fill("")
+    # Should have all 64 main rows
+    assert len(a.main_tree.get_children()) == 64
+    # Should have all 934 dense rows
+    assert len(a.dense_tree.get_children()) == 934
+
+
 def test_group_disable_context_op(app):
     """Audit C2 gap: explicit 'Disable group (all 4)' op — dense rows only,
     clears the shared status byte, second call reports 'already hidden'."""
