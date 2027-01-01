@@ -4,6 +4,8 @@ __pycache__/
 remaps/
 # 16 MB unpacked sved raw — local artifact, not repo content
 bin/svedit_unpacked_raw.bin
+# reference tune bins — local artifacts, not repo content
+bin/*.bin
 # per-machine GUI settings (dark mode etc.) — local artifact, not repo content
 settings.json
 # graphify knowledge graph build cache - local artifact, not repo content
